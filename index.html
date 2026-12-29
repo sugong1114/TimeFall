@@ -358,59 +358,211 @@ body.is-battle .top-actions .resource:first-of-type{display:flex}
 .board-slot.empty:focus-visible{outline:2px solid #7fe8ed;outline-offset:-2px}
 .path-cell{background:linear-gradient(145deg,#2a4966,#1d354f);border-color:#587d9c}
 .path-cell.cross{background:linear-gradient(90deg,#294a68,#3a5b78,#294a68)}
+
+/* Portrait-first TIMEFALL lobby */
+.app{max-width:640px;padding:10px 12px 94px}
+.lobby-topbar{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:minmax(105px,1fr) auto 38px;align-items:center;gap:8px;padding:8px 0 10px;background:linear-gradient(180deg,#0b1324 75%,#0b132400);backdrop-filter:blur(8px)}
+.profile-chip{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #2c4965;border-radius:13px;background:#101d32;padding:6px 8px}
+.profile-avatar{width:34px;height:34px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;border:1px solid #68dbe5;background:radial-gradient(circle,#32617b,#102037);color:#d4ffff;font-size:19px}
+.profile-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.profile-copy small{font-size:7px;color:#7d9ab8;letter-spacing:.1em;white-space:nowrap}
+.profile-copy b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lobby-currencies{display:flex;align-items:center;gap:4px}
+.currency-chip{min-width:48px;border:1px solid #2a405c;border-radius:9px;background:#101c30;padding:6px 7px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.currency-chip span{font-size:7px;color:#8fa7c2;white-space:nowrap}.currency-chip b{font-size:11px;color:#f0f6ff;font-variant-numeric:tabular-nums}
+.menu-open{width:38px;height:38px;border:1px solid #385471;border-radius:12px;background:#14243a;color:#c9eff4;font-size:19px}
+.lobby-home{max-width:none;gap:10px}
+.main-lobby-card{padding:15px 13px 13px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#294866 0%,#172942 40%,#0d172a 100%);border-color:#365878}
+.lobby-season-row{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#91b5d1;font-size:8px;letter-spacing:.11em}
+.lobby-season-row b{border:1px solid #526f89;border-radius:99px;padding:4px 7px;color:#bdd5e9;font-size:7px}
+.lobby-brand-title{text-align:center;font-size:clamp(36px,10vw,54px);font-weight:950;letter-spacing:.17em;margin:15px 0 0;text-shadow:0 0 28px #70e3ed66}
+.lobby-tagline{text-align:center;font-size:8px;letter-spacing:.28em;color:#9ab8d4}
+.lobby-description{text-align:center;color:#c0d0e2;font-size:10px;margin:9px 0 14px}
+.deck-preview{border:1px solid #3c5875;border-radius:13px;background:#0b1628c9;padding:10px}
+.section-heading,.mode-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.section-heading>div,.mode-heading>div{display:flex;flex-direction:column;gap:2px}
+.section-heading small,.mode-heading small{font-size:7px;color:#7da3c4;letter-spacing:.15em}
+.section-heading b,.mode-heading b{font-size:12px}
+.section-heading>span,.mode-heading>span{font-size:8px;color:#8fa8c5}
+.lobby-pulsar-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lobby-pulsar{min-width:0;border:1px solid color-mix(in srgb,var(--glow) 55%,#263b58);border-radius:10px;padding:7px 2px 6px;background:linear-gradient(145deg,#16263c,#0c1728);display:flex;flex-direction:column;align-items:center;gap:4px}
+.lobby-pulsar i{width:29px;height:29px;border-radius:50%;border:1px solid var(--glow);background:radial-gradient(circle,#2b415a,var(--orb));display:grid;place-items:center;color:var(--glow);font-size:16px;font-style:normal}
+.lobby-pulsar b{font-size:8px}
+.support-preview{display:flex;align-items:center;gap:9px;margin-top:9px;padding:8px;border:1px dashed #425a75;border-radius:10px;background:#101c30}
+.support-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#213650;color:#bdeff2;font-size:21px}
+.support-preview>div:nth-child(2){min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
+.support-preview small{font-size:7px;color:#7da3c4;letter-spacing:.1em}
+.support-preview b{font-size:9px}.support-preview span{font-size:8px;color:#829ab6}
+.support-preview em{font-size:7px;font-style:normal;color:#d9bb80;border:1px solid #705d3f;border-radius:20px;padding:4px 6px}
+.mode-heading{margin:13px 2px 8px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mode-choice{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #344d68;border-radius:11px;background:#101d31;padding:9px 4px;color:#dceafa}
+.mode-choice.selected{border-color:#6edce4;box-shadow:inset 0 0 0 1px #61d4dc55,0 0 15px #5adbe51b;background:linear-gradient(150deg,#1b3b50,#101c31)}
+.mode-choice:disabled{opacity:.55;cursor:not-allowed}
+.mode-icon{font-size:20px;color:#94e5ea}
+.mode-choice b{font-size:10px}.mode-choice small{font-size:7px;color:#91a7c2;text-align:center;line-height:1.35;min-height:18px}
+.mode-choice em{font-size:7px;font-style:normal;color:#9ce6c2}
+.mode-choice.unavailable em{color:#c6a878}
+.main-start{width:100%;margin-top:10px;padding:12px;font-size:14px;border-radius:12px;letter-spacing:.04em}
+.main-start span{margin-left:9px}
+.lobby-footnote{text-align:center;font-size:7px;color:#7890ac;margin-top:8px}
+.lobby-quick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-card{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 7px;padding:10px;text-align:left}
+.quick-card>span{grid-row:1/3;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#1b344d;color:#8ce4e9;font-size:17px}
+.quick-card b{font-size:9px}.quick-card small{font-size:7px;color:#829ab7}
+.bottom-nav{position:fixed;z-index:80;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 8px calc(7px + env(safe-area-inset-bottom));background:#091222f2;border:1px solid #263e5a;border-bottom:0;border-radius:15px 15px 0 0;box-shadow:0 -8px 28px #0006;backdrop-filter:blur(12px)}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:9px;background:transparent;color:#8098b5;font-size:8px;padding:5px 1px}
+.bottom-nav button span{font-size:17px;line-height:1}
+.bottom-nav button.active{background:#1a344d;color:#c8fbfb}
+.feature-screen{padding:15px;min-height:360px}
+.feature-screen-head small{color:#81a9c8;font-size:8px;letter-spacing:.16em;font-weight:800}
+.feature-screen-head h2{font-size:23px;margin:5px 0}
+.feature-screen-head p{font-size:10px;color:#93a9c4;margin:0 0 16px}
+.currency-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.currency-summary>div{padding:12px;border:1px solid #2e4864;background:#0d192b;border-radius:11px;display:flex;flex-direction:column;gap:5px}
+.currency-summary small{font-size:8px;color:#8ca6c2}.currency-summary b{font-size:20px}
+.coming-panel{padding:17px 12px;border:1px dashed #3b5672;border-radius:13px;background:#0d192b;text-align:center}
+.coming-panel>span{font-size:26px;color:#8ee5eb}.coming-panel b{display:block;font-size:12px;margin-top:6px}
+.coming-panel p{max-width:380px;margin:7px auto 0;color:#849bb8;font-size:9px;line-height:1.6}
+.coming-panel.compact{margin-top:12px;padding:12px}
+.collection-list{display:flex;flex-direction:column;gap:7px}
+.collection-item{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid color-mix(in srgb,var(--glow) 36%,#263b58);border-radius:11px;background:#0d192b}
+.collection-item>i{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--glow);border-radius:50%;color:var(--glow);font-style:normal;font-size:18px;background:radial-gradient(circle,#253e58,var(--orb))}
+.collection-item>div{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+.collection-item b{font-size:10px}.collection-item small{font-size:8px;color:#8ca3bf;line-height:1.4}
+.collection-item>span{font-size:7px;color:#9ce6c2;white-space:nowrap}
+.social-card{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid #2d4662;border-radius:11px;background:#0d192b;margin:8px 0}
+.social-card-icon{width:33px;height:33px;display:grid;place-items:center;background:#1c354e;border-radius:9px;color:#8ee6e9;font-size:18px}
+.social-card>div:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.social-card b{font-size:10px}.social-card small{font-size:8px;color:#8aa1be;line-height:1.4}
+.social-card>span{font-size:7px;color:#d0b580}
+.full-width{width:100%;margin-top:8px}
+.menu-modal,.notice-modal{position:fixed;inset:0;z-index:150;display:none;align-items:flex-start;justify-content:center;padding:64px 12px 18px;background:#030812d9;backdrop-filter:blur(8px)}
+.menu-modal.open,.notice-modal.open{display:flex}
+.menu-dialog,.notice-dialog{width:min(440px,100%);max-height:calc(100svh - 85px);overflow:auto;padding:15px;background:linear-gradient(155deg,#15243b,#0a1426);border:1px solid #456481;border-radius:17px;box-shadow:0 24px 80px #0009}
+.menu-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.menu-dialog-head>div{display:flex;flex-direction:column;gap:3px}.menu-dialog-head small{font-size:7px;color:#86aecb;letter-spacing:.15em}.menu-dialog-head b{font-size:17px}
+.menu-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #2b435f;border-radius:10px;background:#101d31;padding:10px;margin:6px 0;color:#e7f2ff}
+.menu-row>span{font-size:18px;color:#8de5e9}.menu-row>div{display:flex;flex-direction:column;gap:3px;flex:1}.menu-row b{font-size:10px}.menu-row small{font-size:8px;color:#8ba2bf}.menu-row i{font-size:18px;color:#8198b4;font-style:normal}
+.menu-section{padding:10px 2px;border-top:1px solid #263a55;margin-top:7px}
+.menu-section>b{font-size:10px}
+.sound-setting{display:grid;grid-template-columns:1fr auto;gap:5px 8px;margin-top:9px;color:#a9bdd5;font-size:9px}
+.sound-setting small{color:#738ca9;font-size:7px}.sound-setting input{grid-column:1/-1;width:100%;accent-color:#68d8df}
+.coupon-row{display:flex;gap:6px;margin-top:8px}.coupon-row input{min-width:0;flex:1;border:1px solid #324a67;background:#0b1628;border-radius:8px;padding:9px;color:#afc5dc;font-size:9px}
+.coupon-row button{font-size:8px;padding:7px 9px}.coupon-row button:disabled,.coupon-row input:disabled{opacity:.55}
+.menu-muted{display:block;color:#758ca8;font-size:7px;margin-top:6px}
+.notice-entry{padding:12px;border:1px solid #2e4965;border-radius:11px;background:#0c182a;display:flex;flex-direction:column;gap:7px}
+.notice-entry b{font-size:11px}.notice-entry small{font-size:9px;color:#95abc5;line-height:1.6}
+#mainLobbyHeader,#mainBottomNav{display:block}
+body.is-battle .app{max-width:none;height:100svh;padding:4px 5px 4px}
+body.is-battle #mainLobbyHeader,body.is-battle #mainBottomNav{display:none}
+body.is-battle .screen.active{height:100%}
+body.is-battle .battle-layout{height:100%}
+@media(max-width:420px){
+ .app{padding-left:8px;padding-right:8px}
+ .lobby-topbar{grid-template-columns:minmax(95px,1fr) auto 34px;gap:5px}
+ .profile-chip{gap:5px;padding:5px}.profile-avatar{width:30px;height:30px}
+ .profile-copy small{font-size:6px}.profile-copy b{font-size:10px}
+ .currency-chip{min-width:40px;padding:5px 4px}.currency-chip span{font-size:6px}.currency-chip b{font-size:10px}
+ .menu-open{width:34px;height:34px}
+ .main-lobby-card{padding:12px 9px}
+ .lobby-brand-title{font-size:37px}
+ .mode-choice{padding:8px 2px}.mode-choice small{font-size:6px}
+ .bottom-nav{padding-left:4px;padding-right:4px}.bottom-nav button{font-size:7px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar">
-  <div class="brand"><div class="brand-mark">⌁</div><div><h1>TIMEFALL</h1><p>WHEN TIME COLLAPSES</p></div></div>
-  <div class="top-actions">
-    <button class="account-chip" id="authOpen" type="button">로그인 / 회원가입</button>
-    <div class="resource">◈ 전투 에너지 <b id="energyText">250</b></div>
-    <div class="resource">✧ 시간 파편 <b id="shards">80</b></div>
-    <div class="resource">⌬ 연구 데이터 <b id="researchPoints">60</b></div>
-    <div class="resource">◉ 잔여물 <b id="residueTop">0</b></div>
-    <div class="nav"><button class="active" data-screen="lobby">로비</button><button data-screen="research">연구</button><button data-screen="records">기록</button></div>
+
+<header class="lobby-topbar" id="mainLobbyHeader">
+  <button class="profile-chip" id="authOpen" type="button" aria-label="계정 로그인 및 관리">
+    <span class="profile-avatar">⌁</span>
+    <span class="profile-copy"><small>TIMEFALL OPERATOR</small><b id="lobbyProfileName">게스트</b><small id="lobbyProfileMeta">계정 연결하기</small></span>
+  </button>
+  <div class="lobby-currencies">
+    <div class="currency-chip"><span>◈ 골드</span><b id="shards">80</b></div>
+    <div class="currency-chip"><span>◇ 다이아</span><b>0</b></div>
+    <div class="currency-chip research-currency"><span>⌬ 연구</span><b id="researchPoints">60</b></div>
   </div>
+  <button class="menu-open" id="mainMenuButton" type="button" aria-label="메뉴 열기">☰</button>
 </header>
+
+
 
 <div class="screen active" id="lobbyScreen">
   <section class="lobby-home">
-    <div class="lobby-account panel">
-      <div class="avatar-orb">⌁</div>
-      <div class="lobby-account-copy"><small>TIMEFALL OPERATOR</small><b id="lobbyProfileName">게스트</b><span id="lobbyProfileMeta">계정에 로그인하면 퓨전체스와 같은 계정을 사용할 수 있어.</span></div>
-      <button class="btn subtle" id="lobbyAccountButton">계정 관리</button>
-    </div>
-    <section class="lobby-hero panel">
-      <div class="lobby-stars"></div><div class="portal-ring"></div>
-      <div class="lobby-kicker">TEMPORAL DEFENSE COMMAND</div>
-      <div class="lobby-logo">TIMEFALL</div>
-      <div class="lobby-subtitle">WHEN TIME COLLAPSES</div>
-      <p class="lobby-copy">펄서를 소환하고 배치해 시간의 붕괴를 막아라.</p>
-      <div class="mode-feature">
-        <div class="mode-mark">◷</div>
-        <div class="mode-copy"><small>MAIN OPERATION</small><b>솔로 모드</b><span>혼자서 펄서를 조합하고 더 높은 웨이브에 도전해.</span></div>
-        <button class="btn primary lobby-play" id="enterBattle">전투 시작 <span>▶</span></button>
+    <section class="main-lobby-card panel">
+      <div class="lobby-season-row"><span>⌁ TEMPORAL DEFENSE COMMAND</span><b>ARENA · 01</b></div>
+      <div class="lobby-brand-title">TIMEFALL</div>
+      <div class="lobby-tagline">WHEN TIME COLLAPSES</div>
+      <p class="lobby-description">펄서를 소환하고, 시간을 조작해 코어를 지켜라.</p>
+      <div class="deck-preview">
+        <div class="section-heading"><div><small>MY LOADOUT</small><b>장착 덱</b></div><span>5 / 5</span></div>
+        <div class="lobby-pulsar-row">
+          <div class="lobby-pulsar basic"><i>◉</i><b>기본</b></div>
+          <div class="lobby-pulsar accel"><i>ϟ</i><b>가속</b></div>
+          <div class="lobby-pulsar reverse"><i>↶</i><b>역행</b></div>
+          <div class="lobby-pulsar freeze"><i>❄</i><b>정지</b></div>
+          <div class="lobby-pulsar collapse"><i>✹</i><b>붕괴</b></div>
+        </div>
+        <div class="support-preview">
+          <div class="support-avatar">♙</div>
+          <div><small>SUPPORT CHARACTER</small><b>지원 캐릭터 슬롯</b><span>지원 캐릭터 기능은 추후 연결돼.</span></div>
+          <em>SOON</em>
+        </div>
       </div>
-      <div class="lobby-lower-cards">
-        <div class="lobby-info-card"><div class="info-icon">▤</div><div><b>일일 임무</b><small>전투 목표와 보상을 확인해.</small></div><span class="info-count">03</span></div>
-        <div class="lobby-info-card"><div class="info-icon">✧</div><div><b>시간 연구소</b><small>연구 노드를 해금하고 강화해.</small></div><button class="text-link" data-screen="research">열기</button></div>
+      <div class="mode-heading"><div><small>SELECT MODE</small><b>게임 모드</b></div><span>솔로부터 플레이 가능</span></div>
+      <div class="mode-grid">
+        <button class="mode-choice selected" id="modeSolo" type="button"><span class="mode-icon">◷</span><b>솔로</b><small>혼자서 웨이브 방어</small><em>플레이 가능</em></button>
+        <button class="mode-choice unavailable" id="modeCoop" type="button" disabled><span class="mode-icon">♧</span><b>협동전</b><small>실제 플레이어와 협력</small><em>온라인 준비 중</em></button>
+        <button class="mode-choice unavailable" id="modeArena" type="button" disabled><span class="mode-icon">⚔</span><b>아레나</b><small>실시간 PvP 대전</small><em>온라인 준비 중</em></button>
       </div>
+      <button class="btn primary main-start" id="enterBattle" type="button">솔로 전투 시작 <span>▶</span></button>
+      <div class="lobby-footnote">협동전과 아레나는 AI가 아닌 실제 온라인 매칭으로 구현할 예정이야.</div>
     </section>
-    <div class="lobby-secondary">
-      <button class="lobby-tile panel" data-screen="research"><span>⌬</span><b>통합 연구 트리</b><small>연결된 연구를 확장해.</small></button>
-      <button class="lobby-tile panel" data-screen="records"><span>◷</span><b>전투 기록</b><small>최고 웨이브와 처치 기록.</small></button>
-      <button class="lobby-tile panel" id="lobbyAuthTile"><span>♙</span><b>계정 관리</b><small>퓨전체스 계정으로 로그인.</small></button>
-    </div>
-    <div class="lobby-bottom-nav">
-      <button class="active" data-screen="lobby"><span>⌂</span>홈</button>
-      <button data-screen="research"><span>⌬</span>연구</button>
-      <button data-screen="records"><span>◷</span>기록</button>
-      <button id="lobbyBottomAccount"><span>♙</span>계정</button>
+    <div class="lobby-quick-row">
+      <button class="quick-card panel" data-screen="social" type="button"><span>▤</span><b>임무 · 이벤트</b><small>진행 상황 확인</small></button>
+      <button class="quick-card panel" data-screen="records" type="button"><span>◷</span><b>전투 기록</b><small>최고 웨이브 확인</small></button>
     </div>
   </section>
 </div>
 
+<div class="screen" id="shopScreen">
+  <section class="panel feature-screen">
+    <div class="feature-screen-head"><small>TIMEFALL MARKET</small><h2>상점</h2><p>전투 보상으로 모은 골드와 다이아몬드의 사용처야.</p></div>
+    <div class="currency-summary">
+      <div><small>골드 · 기존 시간 파편</small><b id="shopGoldMirror">80</b></div>
+      <div><small>다이아몬드</small><b>0</b></div>
+    </div>
+    <div class="coming-panel"><span>◇</span><b>상점 개장 준비 중</b><p>상품과 다이아몬드 획득 방식은 아직 연결되지 않았어. 현재 보유 골드는 기존 시간 파편과 같은 재화야.</p></div>
+  </section>
+</div>
+
+<div class="screen" id="deckScreen">
+  <section class="panel feature-screen">
+    <div class="feature-screen-head"><small>PULSAR COLLECTION</small><h2>덱 · 펄서 도감</h2><p>현재 전투 소환 풀에 등록된 펄서 5종이야. 다섯 종류 모두 처음부터 사용할 수 있어.</p></div>
+    <div class="collection-list">
+      <div class="collection-item basic"><i>◉</i><div><b>기본 펄서</b><small>시간 감소와 직접 피해를 함께 줘.</small></div><span>사용 가능</span></div>
+      <div class="collection-item accel"><i>ϟ</i><div><b>가속 펄서</b><small>적의 시간 흐름을 빠르게 해.</small></div><span>사용 가능</span></div>
+      <div class="collection-item reverse"><i>↶</i><div><b>역행 펄서</b><small>적의 진행을 되돌려. 적마다 한 번 발사해.</small></div><span>사용 가능</span></div>
+      <div class="collection-item freeze"><i>❄</i><div><b>정지 펄서</b><small>적의 이동만 멈추고 시간은 계속 흘러.</small></div><span>사용 가능</span></div>
+      <div class="collection-item collapse"><i>✹</i><div><b>붕괴 펄서</b><small>시간 조작 없이 HP 피해를 줘. 처치 보상은 1.5배야.</small></div><span>사용 가능</span></div>
+    </div>
+    <div class="coming-panel compact"><b>지원 캐릭터</b><p>지원 캐릭터 수집과 장착 기능은 추후 추가할 예정이야.</p></div>
+  </section>
+</div>
+
+<div class="screen" id="socialScreen">
+  <section class="panel feature-screen">
+    <div class="feature-screen-head"><small>COMMUNITY & EVENTS</small><h2>소셜 · 이벤트</h2><p>친구 기능과 시즌 임무를 모아두는 곳이야.</p></div>
+    <div class="social-card"><div class="social-card-icon">♧</div><div><b>친구 초대 · 방 코드</b><small>실제 온라인 방 생성과 친구 초대는 준비 중이야.</small></div><span>SOON</span></div>
+    <div class="social-card"><div class="social-card-icon">▤</div><div><b>일일 임무</b><small>임무 보상과 진행도 시스템은 준비 중이야.</small></div><span>SOON</span></div>
+    <div class="social-card"><div class="social-card-icon">✦</div><div><b>시즌 이벤트</b><small>기간 한정 이벤트와 업적을 이곳에서 확인할 수 있어.</small></div><span>SOON</span></div>
+    <button class="btn subtle full-width" data-screen="records" type="button">내 전투 기록 보기</button>
+  </section>
+</div>
 <div class="screen" id="battleScreen">
   <div class="layout battle-layout">
     <section class="panel battle-panel">
@@ -427,7 +579,7 @@ body.is-battle .top-actions .resource:first-of-type{display:flex}
       </div>
       <section class="deploy-panel">
         <div class="deploy-head">
-          <div><div class="eyebrow">H-ROUTE · 7 × 7 BOARD</div><div class="deploy-title">펄서 배치 구역 <span id="unitCount">0 / 30</span></div></div>
+          <div><div class="eyebrow">N-ROUTE · 7 × 7 BOARD</div><div class="deploy-title">펄서 배치 구역 <span id="unitCount">0 / 30</span></div></div>
           <div class="deploy-actions">
             <button class="btn primary" id="summonBtn">랜덤 소환 · 50</button>
             <button class="btn subtle" id="mergeBtn" disabled>융합 (2~4)</button>
@@ -503,6 +655,38 @@ body.is-battle .top-actions .resource:first-of-type{display:flex}
     </div>
   </section>
 </div>
+
+<nav class="bottom-nav" id="mainBottomNav" aria-label="메인 메뉴">
+  <button data-screen="shop" type="button"><span>◇</span>상점</button>
+  <button data-screen="deck" type="button"><span>◉</span>덱</button>
+  <button class="active" data-screen="lobby" type="button"><span>⚔</span>전투</button>
+  <button data-screen="research" type="button"><span>⌬</span>연구 트리</button>
+  <button data-screen="social" type="button"><span>♧</span>소셜</button>
+</nav>
+
+
+<div class="menu-modal" id="menuModal" aria-hidden="true">
+  <section class="menu-dialog" role="dialog" aria-modal="true" aria-label="설정 및 메뉴">
+    <div class="menu-dialog-head"><div><small>TIMEFALL MENU</small><b>설정 · 메뉴</b></div><button class="btn subtle" id="menuClose" type="button">닫기</button></div>
+    <button class="menu-row" id="lobbyAccountButton" type="button"><span>♙</span><div><b>계정 연결 · 관리</b><small>퓨전체스와 같은 계정 사용</small></div><i>›</i></button>
+    <div class="menu-section"><b>사운드 설정</b>
+      <div class="sound-setting"><span>배경 음악</span><small>사운드 시스템 준비 중</small><input type="range" min="0" max="100" value="50" disabled></div>
+      <div class="sound-setting"><span>효과음</span><small>사운드 시스템 준비 중</small><input type="range" min="0" max="100" value="70" disabled></div>
+    </div>
+    <div class="menu-section"><b>쿠폰 등록</b>
+      <div class="coupon-row"><input id="couponInput" type="text" placeholder="쿠폰 코드" disabled><button class="btn subtle" type="button" disabled>등록</button></div>
+      <small class="menu-muted">쿠폰 시스템은 아직 연결되지 않았어.</small>
+    </div>
+    <button class="menu-row" id="noticeOpen" type="button"><span>▤</span><div><b>공지사항</b><small>개발 현황과 업데이트 안내</small></div><i>›</i></button>
+  </section>
+</div>
+<div class="notice-modal" id="noticeModal" aria-hidden="true">
+  <section class="notice-dialog" role="dialog" aria-modal="true" aria-label="공지사항">
+    <div class="menu-dialog-head"><div><small>NOTICE</small><b>공지사항</b></div><button class="btn subtle" id="noticeClose" type="button">닫기</button></div>
+    <div class="notice-entry"><b>TIMEFALL 개발 버전 안내</b><small>현재 버전은 솔로 전투와 통합 연구 트리를 중심으로 개발 중이야. 협동전·아레나 온라인 매칭, 상점, 친구 기능은 아직 준비 중이야.</small></div>
+  </section>
+</div>
+
 <div class="auth-modal" id="authModal" aria-hidden="true">
   <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="auth-head"><div><small>TIMEFALL ACCOUNT</small><b id="authTitle">계정 로그인</b></div><button class="btn subtle" id="authClose">닫기</button></div>
@@ -561,9 +745,11 @@ const research={
  loot:{name:"전리품 탐색",desc:"적 처치 보상이 단계마다 5% 증가해.",parent:"economy",max:10,cost:30,level:0},
  residue:{name:"잔여물 분석",desc:"5웨이브마다 발생하는 잔여물 피해가 단계마다 3% 감소해.",parent:"loot",max:10,cost:35,level:0}
 };
-const PATH_A=[{r:0,c:0},{r:1,c:0},{r:2,c:0},{r:3,c:0},{r:3,c:1},{r:3,c:2},{r:3,c:3},{r:3,c:4},{r:3,c:5},{r:3,c:6},{r:4,c:6},{r:5,c:6},{r:6,c:6}];
-const PATH_B=[{r:6,c:0},{r:5,c:0},{r:4,c:0},{r:3,c:0},{r:3,c:1},{r:3,c:2},{r:3,c:3},{r:3,c:4},{r:3,c:5},{r:3,c:6},{r:2,c:6},{r:1,c:6},{r:0,c:6}];
-const MAX_SLOTS=30;
+const PATH_SOLO=[{r:0,c:0},{r:1,c:0},{r:2,c:0},{r:3,c:0},{r:4,c:0},{r:5,c:0},{r:6,c:0},{r:5,c:1},{r:4,c:2},{r:3,c:3},{r:2,c:4},{r:1,c:5},{r:0,c:6},{r:1,c:6},{r:2,c:6},{r:3,c:6},{r:4,c:6},{r:5,c:6},{r:6,c:6}];
+const PATH_KEYS=new Set(PATH_SOLO.map(p=>p.r+","+p.c));
+const PLACEMENT_CELLS=Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>({r,c}))).flat().filter(p=>!PATH_KEYS.has(p.r+","+p.c));
+const SLOT_INDEX=new Map(PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
+const MAX_SLOTS=PLACEMENT_CELLS.length;
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
 let enemies=[],units=[],selectedSlots=new Set(),moveMode=false,moveSource=null;
@@ -611,11 +797,8 @@ function renderAuth(){
  $("authSignedIn").hidden=!signed;$("authForms").hidden=signed;
  $("authUserName").textContent=displayName();
  $("lobbyProfileName").textContent=displayName();
- $("lobbyProfileMeta").textContent=signed?"계정 연결됨 · 퓨전체스와 같은 Supabase 계정":"게스트 상태 · 로그인하면 계정을 연결할 수 있어.";
- $("authOpen").textContent=signed?displayName()+" · 계정":"로그인 / 회원가입";
- $("lobbyAccountButton").textContent=signed?"계정 정보":"로그인";
- $("lobbyAuthTile").querySelector("b").textContent=signed?"계정 정보":"계정 관리";
- $("lobbyAuthTile").querySelector("small").textContent=signed?"연결된 계정 확인 및 로그아웃":"퓨전체스 계정으로 로그인";
+ $("lobbyProfileMeta").textContent=signed?"퓨전체스 계정 연결됨":"계정 연결하기";
+ $("lobbyAccountButton").textContent=signed?"계정 정보 · 로그아웃 관리":"퓨전체스 계정 연결";
 }
 async function refreshAuth(){
  try{
@@ -668,22 +851,24 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(refreshAuth,0);
 });
 
-function slotCoords(slot){
- if(slot<15)return {r:Math.floor(slot/5),c:slot%5+1};
- const n=slot-15;return {r:4+Math.floor(n/5),c:n%5+1};
-}
+function slotCoords(slot){return PLACEMENT_CELLS[slot]||{r:0,c:0}}
 function emptySlots(){return Array.from({length:MAX_SLOTS},(_,i)=>i).filter(i=>!units.some(u=>u.slot===i))}
 function unitAt(slot){return units.find(u=>u.slot===slot)}
-function isPathCell(r,c){return r===3||c===0||c===6}
+function isPathCell(r,c){return PATH_KEYS.has(r+","+c)}
 function renderBoard(){
  const grid=$("boardGrid");grid.innerHTML="";
  const glow={basic:"#72e4ed",accel:"#ffc76e",reverse:"#bca3ff",freeze:"#88caff",collapse:"#ff8294"};
+ const routeIndex=new Map(PATH_SOLO.map((p,i)=>[p.r+","+p.c,i]));
  for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+  const key=r+","+c;
   if(isPathCell(r,c)){
-   const cell=document.createElement("div");cell.className="path-cell"+(r===3?" cross":"");grid.appendChild(cell);
+   const cell=document.createElement("div"),step=routeIndex.get(key);
+   cell.className="path-cell";
+   if(step===0)cell.classList.add("route-start");
+   if(step===PATH_SOLO.length-1)cell.classList.add("route-end");
+   grid.appendChild(cell);
   }else{
-   const slot=r<3?r*5+(c-1):15+(r-4)*5+(c-1);
-   const u=unitAt(slot),cell=document.createElement("button");cell.type="button";
+   const slot=SLOT_INDEX.get(key),u=unitAt(slot),cell=document.createElement("button");cell.type="button";
    cell.className="board-slot "+(u?"occupied "+types[u.type].cls:"empty");cell.dataset.slot=String(slot);
    if(u)cell.style.setProperty("--glow",glow[u.type]);
    if(u)cell.innerHTML='<span class="stage-chip">◆ '+u.stage+'</span><span class="unit-icon">'+types[u.type].icon+'</span><b>'+types[u.type].name+'</b>';
@@ -773,7 +958,7 @@ function updateEnemyVisual(e){
  e.el.querySelector(".enemy-time i").style.width=Math.max(0,e.time/e.baseTime*100)+"%";
 }
 function makeEnemy(){
- const path=(spawnedThisWave++%2===0)?PATH_A:PATH_B;
+ spawnedThisWave++;const path=PATH_SOLO;
  const maxHp=58+wave*14+enemyLevel*8;
  const el=document.createElement("div");el.className="enemy";
  el.innerHTML='<div class="enemy-bar"><i></i></div><div class="enemy-body">⌁</div><div class="enemy-time"><i></i></div>';
@@ -892,24 +1077,33 @@ function frame(now){const dt=Math.min(.08,(now-last)/1000)*speed;last=now;tick(d
 function showScreen(name){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  const target=$(name+"Screen");if(target)target.classList.add("active");
- document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle("active",b.dataset.screen===name));
+ document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle("active",b.dataset.screen===name||(name==="records"&&b.dataset.screen==="social")));
  document.body.classList.toggle("is-battle",name==="battle");
  if(name==="battle"&&waveActive){paused=false;$("pauseBtn").textContent="일시 정지"}
  if(name==="lobby"&&waveActive){paused=true;$("pauseBtn").textContent="계속하기"}
  if(name==="research")renderTree();
+ if(name==="shop")$("shopGoldMirror").textContent=Math.floor(shards);
  updateStats();
 }
+function closeMenu(){$("menuModal").classList.remove("open");$("menuModal").setAttribute("aria-hidden","true")}
+function openMenu(){$("menuModal").classList.add("open");$("menuModal").setAttribute("aria-hidden","false")}
+function closeNotice(){$("noticeModal").classList.remove("open");$("noticeModal").setAttribute("aria-hidden","true")}
+function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noticeModal").setAttribute("aria-hidden","false")}
 $("enterBattle").addEventListener("click",()=>showScreen("battle"));
 $("backLobby").addEventListener("click",()=>showScreen("lobby"));
 $("gameOverLobby").addEventListener("click",()=>showScreen("lobby"));
 document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener("click",()=>showScreen(btn.dataset.screen)));
 $("authOpen").addEventListener("click",openAuth);
-$("lobbyAccountButton").addEventListener("click",openAuth);
-$("lobbyAuthTile").addEventListener("click",openAuth);
-$("lobbyBottomAccount").addEventListener("click",openAuth);
+$("mainMenuButton").addEventListener("click",openMenu);
+$("menuClose").addEventListener("click",closeMenu);
+$("menuModal").addEventListener("click",event=>{if(event.target===$("menuModal"))closeMenu()});
+$("lobbyAccountButton").addEventListener("click",()=>{closeMenu();openAuth()});
+$("noticeOpen").addEventListener("click",openNotice);
+$("noticeClose").addEventListener("click",closeNotice);
+$("noticeModal").addEventListener("click",event=>{if(event.target===$("noticeModal"))closeNotice()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMenu();closeNotice();closeAuth()}});
 $("authClose").addEventListener("click",closeAuth);
 $("authModal").addEventListener("click",event=>{if(event.target===$("authModal"))closeAuth()});
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAuth()});
 $("authLoginTab").addEventListener("click",()=>setAuthMode("login"));
 $("authSignupTab").addEventListener("click",()=>setAuthMode("signup"));
 $("authSignIn").addEventListener("click",signIn);
