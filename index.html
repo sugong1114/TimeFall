@@ -762,7 +762,7 @@ const SLOT_INDEX=new Map(PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
 const MAX_SLOTS=PLACEMENT_CELLS.length; // 15 deployment cells on the 7 × 4 solo board
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
-let enemies=[],units=[],selectedSlots=new Set(),dragState=null;
+let enemies=[],units=[],dragState=null;
 let gameEnded=false,selectedResearch=null,speed=1;
 let toastTimer=0,last=performance.now(),saveClock=0;
 let authUser=null,authProfile=null,authMode="login";
@@ -980,22 +980,8 @@ function summon(){
  const slot=free[Math.floor(Math.random()*free.length)];
  const pool=Object.keys(types),type=pool[Math.floor(Math.random()*pool.length)];
  units.push({id:Date.now()+Math.random(),type:type,stage:1,slot:slot,cd:Math.random()*.35});
- selectedSlots.clear();renderBoard();updateStats();
+ renderBoard();updateStats();
  const p=slotCoords(slot);log(types[type].name+" 펄서 소환 · 배치 "+(p.r+1)+"행 "+(p.c+1)+"열","good");
-}
-function mergeUnits(){
- if(selectedSlots.size<2||selectedSlots.size>4)return;
- const picked=Array.from(selectedSlots).map(unitAt).filter(Boolean);
- if(picked.length!==selectedSlots.size)return;
- const resultTypes=Array.from(new Set(picked.map(u=>u.type)));
- const resultType=resultTypes[Math.floor(Math.random()*resultTypes.length)];
- const maxStage=Math.max.apply(null,picked.map(u=>u.stage));
- const resultStage=Math.min(10,maxStage+picked.length-1);
- const destination=picked[0].slot;
- units=units.filter(u=>!selectedSlots.has(u.slot));
- units.push({id:Date.now()+Math.random(),type:resultType,stage:resultStage,slot:destination,cd:.2});
- selectedSlots.clear();renderBoard();updateStats();
- log(picked.length+"개 융합! "+types[resultType].name+" · STAGE "+resultStage,"good");
 }
 function updateStats(){
  $("energyText").textContent=Math.floor(energy);$("shards").textContent=Math.floor(shards);
@@ -1109,7 +1095,7 @@ function endGame(){
  log("TIME CORE 붕괴 · 방어 종료","bad");persist();updateStats();
 }
 function restart(){
- enemies.forEach(e=>e.el.remove());enemies=[];units=[];selectedSlots.clear();clearUnitDrag();
+ enemies.forEach(e=>e.el.remove());enemies=[];units=[];clearUnitDrag();
  wave=0;hp=250;energy=250;residue=0;enemyLevel=1;kills=0;
  waveActive=false;paused=false;gameEnded=false;spawnLeft=0;spawnedThisWave=0;speed=1;
  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;
