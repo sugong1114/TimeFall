@@ -527,6 +527,10 @@ body.is-battle .top-actions .resource:nth-child(n+2){display:none}
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
+const supabaseClient=window.supabase.createClient(
+ "https://jjjyskptvrvxdvezwylu.supabase.co",
+ "sb_publishable_jCHRnmns9HBnu2U9FlEKIg_eCrKVmt9"
+);
 const types={
  basic:{name:"기본",icon:"◉",interval:1.0,damage:8,cls:"basic",color:"#72e4ed"},
  accel:{name:"가속",icon:"ϟ",interval:1.2,damage:5,cls:"accel",color:"#ffc76e"},
@@ -556,8 +560,9 @@ const MAX_SLOTS=30;
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
 let enemies=[],units=[],selectedSlots=new Set(),moveMode=false,moveSource=null;
-let gameEnded=false,selectedResearch=null,coopPractice=false,allyClock=0,speed=1;
+let gameEnded=false,selectedResearch=null,speed=1;
 let toastTimer=0,last=performance.now(),saveClock=0;
+let authUser=null,authProfile=null,authMode="login";
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("timefall-save")||"{}")}catch(e){return {}}})();
 if(saved.shards!=null)shards=saved.shards;
 if(saved.rp!=null)rp=saved.rp;
@@ -579,33 +584,106 @@ function notify(message){
  clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>{if(phase)phase.textContent=gameEnded?"CORE LOST":waveActive?(paused?"PAUSED":"DEFENDING"):"READY"},1600);
 }
+function fusionLoginEmail(loginId){return loginId.trim().toLowerCase()+"@users.fusionchess.invalid"}
+function openAuth(){ $("authModal").classList.add("open");$("authModal").setAttribute("aria-hidden","false");renderAuth()}
+function closeAuth(){ $("authModal").classList.remove("open");$("authModal").setAttribute("aria-hidden","true")}
+function setAuthMode(mode){
+ authMode=mode;
+ $("authLoginTab").classList.toggle("active",mode==="login");
+ $("authSignupTab").classList.toggle("active",mode==="signup");
+ $("authLoginForm").hidden=mode!=="login";$("authSignupForm").hidden=mode!=="signup";
+ $("authTitle").textContent=mode==="login"?"계정 로그인":"새 계정 만들기";
+ $("authMessage").textContent="퓨전체스에서 사용하던 아이디와 비밀번호로 로그인할 수 있어.";
+}
+function displayName(){
+ return authProfile?.username||authUser?.user_metadata?.username||
+  (authUser?.email||"").replace(/@users\.fusionchess\.invalid$/i,"")||"게스트";
+}
+function renderAuth(){
+ const signed=!!authUser;
+ $("authSignedIn").hidden=!signed;$("authForms").hidden=signed;
+ $("authUserName").textContent=displayName();
+ $("lobbyProfileName").textContent=displayName();
+ $("lobbyProfileMeta").textContent=signed?"계정 연결됨 · 퓨전체스와 같은 Supabase 계정":"게스트 상태 · 로그인하면 계정을 연결할 수 있어.";
+ $("authOpen").textContent=signed?displayName()+" · 계정":"로그인 / 회원가입";
+ $("lobbyAccountButton").textContent=signed?"계정 정보":"로그인";
+ $("lobbyAuthTile").querySelector("b").textContent=signed?"계정 정보":"계정 관리";
+ $("lobbyAuthTile").querySelector("small").textContent=signed?"연결된 계정 확인 및 로그아웃":"퓨전체스 계정으로 로그인";
+}
+async function refreshAuth(){
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  authUser=data.session?.user||null;authProfile=null;
+  if(authUser){
+   const {data:profile}=await supabaseClient.from("profiles")
+    .select("username,rating,wins,losses").eq("id",authUser.id).maybeSingle();
+   authProfile=profile||null;
+  }
+ }catch(error){console.warn("TIMEFALL auth refresh:",error.message)}
+ renderAuth();
+}
+async function signIn(){
+ const id=$("authLoginId").value.trim(),password=$("authLoginPassword").value;
+ const msg=$("authMessage");
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(id)||!password){msg.textContent="아이디와 비밀번호를 확인해 줘.";return}
+ msg.textContent="로그인 중...";
+ const {error}=await supabaseClient.auth.signInWithPassword({email:fusionLoginEmail(id),password});
+ if(error){msg.textContent="로그인 실패: 아이디 또는 비밀번호를 확인해 줘.";return}
+ await refreshAuth();closeAuth();log("계정에 로그인했습니다.","good");
+}
+async function signUp(){
+ const id=$("authNewId").value.trim(),nickname=$("authNickname").value.trim(),password=$("authNewPassword").value;
+ const msg=$("authMessage");
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(id)){msg.textContent="아이디는 영문·숫자·밑줄로 3~20자 입력해 줘.";return}
+ if(nickname.length<3||nickname.length>20){msg.textContent="닉네임은 3~20자로 입력해 줘.";return}
+ if(password.length<6){msg.textContent="비밀번호는 6자 이상 입력해 줘.";return}
+ msg.textContent="회원가입 중...";
+ const {data,error}=await supabaseClient.auth.signUp({email:fusionLoginEmail(id),password,options:{data:{username:nickname}}});
+ if(error){
+  msg.textContent=error.message.includes("profiles_username_key")?"이미 사용 중인 닉네임이야. 다른 닉네임을 입력해 줘.":"회원가입에 실패했어: "+error.message;
+  return;
+ }
+ if(data.session){
+  await refreshAuth();closeAuth();log("회원가입과 로그인이 완료됐어.","good");
+ }else{
+  msg.textContent="가입 요청은 접수됐지만 즉시 로그인 세션이 만들어지지 않았어. 퓨전체스와 동일한 아이디 방식은 Supabase Auth의 이메일 확인 OFF 설정이 필요해.";
+ }
+}
+async function signOut(){
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){$("authMessage").textContent="로그아웃에 실패했어: "+error.message;return}
+ await refreshAuth();closeAuth();
+}
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ authUser=session?.user||null;
+ if(event==="SIGNED_OUT"){authProfile=null;renderAuth()}
+ if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(refreshAuth,0);
+});
+
 function slotCoords(slot){
  if(slot<15)return {r:Math.floor(slot/5),c:slot%5+1};
  const n=slot-15;return {r:4+Math.floor(n/5),c:n%5+1};
 }
 function emptySlots(){return Array.from({length:MAX_SLOTS},(_,i)=>i).filter(i=>!units.some(u=>u.slot===i))}
 function unitAt(slot){return units.find(u=>u.slot===slot)}
-function boardPathCell(r,c){return r===3||c===0||c===6}
+function isPathCell(r,c){return r===3||c===0||c===6}
 function renderBoard(){
  const grid=$("boardGrid");grid.innerHTML="";
  const glow={basic:"#72e4ed",accel:"#ffc76e",reverse:"#bca3ff",freeze:"#88caff",collapse:"#ff8294"};
- for(let r=0;r<7;r++){
-  for(let c=0;c<7;c++){
-   if(boardPathCell(r,c)){
-    const cell=document.createElement("div");cell.className="path-cell"+(r===3?" cross":"");
-    const label=document.createElement("span");label.textContent="X";cell.appendChild(label);
-    grid.appendChild(cell);
-   }else{
-    const slot=r<3?r*5+(c-1):15+(r-4)*5+(c-1);
-    const u=unitAt(slot),cell=document.createElement("button");cell.type="button";
-    cell.className="board-slot "+(u?"occupied "+types[u.type].cls:"empty");cell.dataset.slot=String(slot);
-    if(u)cell.style.setProperty("--glow",glow[u.type]);
-    if(!u)cell.innerHTML='<span class="unit-icon">＋</span><small>배치</small>';
-    else cell.innerHTML='<span class="stage-chip">◆ '+u.stage+'</span><span class="unit-icon">'+types[u.type].icon+'</span><b>'+types[u.type].name+'</b>';
-    if(selectedSlots.has(slot))cell.classList.add("selected");
-    if(moveSource===slot)cell.classList.add("move-source");
-    cell.addEventListener("click",()=>clickSlot(slot));grid.appendChild(cell);
-   }
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+  if(isPathCell(r,c)){
+   const cell=document.createElement("div");cell.className="path-cell"+(r===3?" cross":"");grid.appendChild(cell);
+  }else{
+   const slot=r<3?r*5+(c-1):15+(r-4)*5+(c-1);
+   const u=unitAt(slot),cell=document.createElement("button");cell.type="button";
+   cell.className="board-slot "+(u?"occupied "+types[u.type].cls:"empty");cell.dataset.slot=String(slot);
+   if(u)cell.style.setProperty("--glow",glow[u.type]);
+   if(u)cell.innerHTML='<span class="stage-chip">◆ '+u.stage+'</span><span class="unit-icon">'+types[u.type].icon+'</span><b>'+types[u.type].name+'</b>';
+   else cell.innerHTML="";
+   if(selectedSlots.has(slot))cell.classList.add("selected");
+   if(moveSource===slot)cell.classList.add("move-source");
+   cell.addEventListener("click",()=>clickSlot(slot));grid.appendChild(cell);
   }
  }
  $("unitCount").textContent=units.length+" / "+MAX_SLOTS;
@@ -635,7 +713,7 @@ function clickSlot(slot){
  renderBoard();
 }
 function summon(){
- if(waveActive||gameEnded)return;
+ if(gameEnded)return;
  const free=emptySlots();if(energy<50||!free.length)return;
  energy-=50;
  const slot=free[Math.floor(Math.random()*free.length)];
@@ -671,20 +749,18 @@ function updateStats(){
  $("recordWave").textContent=recordWave;$("recordKills").textContent=totalKills;
  $("recordResearch").textContent=Object.keys(research).reduce((s,k)=>s+research[k].level,0)-1;
  $("phaseLabel").textContent=gameEnded?"CORE LOST":waveActive?(paused?"PAUSED":"DEFENDING"):"READY";
- $("battleHp").textContent=Math.max(0,Math.floor(hp));
- $("battleHpBar").style.width=Math.max(0,hp/250*100)+"%";
+ $("battleHp").textContent=Math.max(0,Math.floor(hp));$("battleHpBar").style.width=Math.max(0,hp/250*100)+"%";
  $("battleWave").textContent=wave;$("battleKills").textContent=kills;$("battleEnergy").textContent=Math.floor(energy);
 }
 function interpolatePath(e){
- const path=e.path, max=path.length-1,progress=Math.max(0,Math.min(max,e.progress));
+ const path=e.path,max=path.length-1,progress=Math.max(0,Math.min(max,e.progress));
  const index=Math.min(max-1,Math.floor(progress)),fraction=progress-index;
  const a=path[index],b=path[Math.min(max,index+1)];
  return {r:a.r+(b.r-a.r)*fraction,c:a.c+(b.c-a.c)*fraction};
 }
 function updateEnemyVisual(e){
  const p=interpolatePath(e);
- e.el.style.left=((p.c+.5)/7*100)+"%";
- e.el.style.top=((p.r+.5)/7*100)+"%";
+ e.el.style.left=((p.c+.5)/7*100)+"%";e.el.style.top=((p.r+.5)/7*100)+"%";
  e.el.classList.toggle("frozen",performance.now()<e.freezeUntil);
  e.el.querySelector(".enemy-bar i").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
  e.el.querySelector(".enemy-time i").style.width=Math.max(0,e.time/e.baseTime*100)+"%";
@@ -734,8 +810,7 @@ function fire(unit,e){
  let direct=base.damage*Math.max(.25,1-(stage-1)*.06);
  direct=direct*(1+rLevel("damage")*.05)+rLevel("pierce");
  if(type==="collapse")direct+=rLevel("collapse")*2;
- spawnProjectile(unit,e);
- e.hp-=direct;e.hits++;e.lastHit=type;
+ spawnProjectile(unit,e);e.hp-=direct;e.hits++;e.lastHit=type;
  if(type==="basic")e.time-=4+rLevel("basic")*2+(stage-1)*1.5;
  if(type==="accel"){e.flow=1.2+rLevel("accel")*.05+(stage-1)*.1;e.flowUntil=performance.now()+2400}
  if(type==="reverse"){
@@ -753,17 +828,14 @@ function beginWave(){
  if(!units.length){log("먼저 펄서를 소환해서 배치해 줘.","warn");return}
  wave++;waveActive=true;paused=false;spawnLeft=5+wave*2;spawnClock=0;spawnedThisWave=0;
  $("startWave").disabled=true;$("pauseBtn").disabled=false;$("pauseBtn").textContent="일시 정지";
- $("coopBtn").disabled=true;
- log("웨이브 "+wave+" 시작 · 적 "+spawnLeft+"기","good");
+ log("솔로 웨이브 "+wave+" 시작 · 적 "+spawnLeft+"기","good");
  recordWave=Math.max(recordWave,wave);updateStats();renderBoard();
 }
 function finishWave(){
  waveActive=false;paused=false;$("startWave").disabled=false;$("pauseBtn").disabled=true;
- $("summonBtn").disabled=false;$("coopBtn").disabled=false;
  energy+=35;log("웨이브 "+wave+" 방어 성공 · 에너지 +35","good");
  if(wave%5===0&&residue>0){
-  const reduction=1-rLevel("residue")*.03;
-  const damage=Math.max(1,Math.floor((residue*residue+5)*reduction));
+  const reduction=1-rLevel("residue")*.03,damage=Math.max(1,Math.floor((residue*residue+5)*reduction));
   hp-=damage;enemyLevel+=Math.max(1,Math.ceil(residue*1.5));
   log("시간 붕괴! 잔여물 "+residue+"개 · 코어 피해 "+damage+" · 적 레벨 상승","bad");
   residue=0;if(hp<=0)endGame();
@@ -778,21 +850,18 @@ function endGame(){
 function restart(){
  enemies.forEach(e=>e.el.remove());enemies=[];units=[];selectedSlots.clear();
  moveMode=false;moveSource=null;wave=0;hp=250;energy=250;residue=0;enemyLevel=1;kills=0;
- waveActive=false;paused=false;gameEnded=false;spawnLeft=0;spawnedThisWave=0;speed=1;allyClock=0;coopPractice=false;
+ waveActive=false;paused=false;gameEnded=false;spawnLeft=0;spawnedThisWave=0;speed=1;
  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;
- $("summonBtn").disabled=false;$("coopBtn").disabled=false;$("coopBtn").textContent="협동 연습: OFF";
- $("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
- log("5종 펄서를 모두 소환할 수 있어.","good");
- log("랜덤 소환 후 X 경로 주변에 배치하고 융합해.");
+ $("summonBtn").disabled=false;$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
+ log("솔로 모드 준비 완료.","good");log("30개 배치 공간은 모두 네 펄서 전용이야.");
  renderBoard();updateStats();
 }
 function tick(dt){
  if(!waveActive||paused||gameEnded)return;
  const now=performance.now();
- if(spawnLeft>0){
-  spawnClock+=dt;
-  if(spawnClock>=Math.max(.62,1.3-wave*.025)){spawnClock=0;spawnLeft--;makeEnemy()}
- }
+ if(spawnLeft>0&&spawnClock+dt>=Math.max(.62,1.3-wave*.025)){
+  spawnClock=0;spawnLeft--;makeEnemy();
+ }else spawnClock+=dt;
  units.slice().forEach(unit=>{
   unit.cd-=dt;const interval=Math.max(.25,types[unit.type].interval-rLevel("speed")*.005);
   if(unit.cd<=0){
@@ -802,19 +871,9 @@ function tick(dt){
    if(target){fire(unit,target);unit.cd=interval}else unit.cd=.08;
   }
  });
- if(coopPractice){
-  allyClock+=dt;
-  if(allyClock>=3.2&&enemies.length){
-   allyClock=0;const target=enemies.slice().sort((a,b)=>b.progress-a.progress)[0];
-   target.hp-=9;target.hits++;target.lastHit="basic";
-   log("협동 연습 동료가 지원 공격!","good");
-   if(target.hp<=0)removeEnemy(target,"killed");
-  }
- }
  enemies.slice().forEach(e=>{
-  const frozen=now<e.freezeUntil,flow=now<e.flowUntil?e.flow:1;
-  e.time-=dt*4*flow;
-  if(!frozen)e.progress+=dt*(.43+wave*.006);
+  const nowTime=performance.now(),frozen=nowTime<e.freezeUntil,flow=nowTime<e.flowUntil?e.flow:1;
+  e.time-=dt*4*flow;if(!frozen)e.progress+=dt*(.43+wave*.006);
   if(e.time<=0){removeEnemy(e,"killed");return}
   if(e.progress>=e.path.length-1){removeEnemy(e,"escaped");return}
   updateEnemyVisual(e);
@@ -826,7 +885,7 @@ function frame(now){const dt=Math.min(.08,(now-last)/1000)*speed;last=now;tick(d
 function showScreen(name){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  const target=$(name+"Screen");if(target)target.classList.add("active");
- document.querySelectorAll(".nav button[data-screen]").forEach(b=>b.classList.toggle("active",b.dataset.screen===name));
+ document.querySelectorAll('[data-screen]').forEach(b=>b.classList.toggle("active",b.dataset.screen===name));
  document.body.classList.toggle("is-battle",name==="battle");
  if(name==="battle"&&waveActive){paused=false;$("pauseBtn").textContent="일시 정지"}
  if(name==="lobby"&&waveActive){paused=true;$("pauseBtn").textContent="계속하기"}
@@ -836,17 +895,24 @@ function showScreen(name){
 $("enterBattle").addEventListener("click",()=>showScreen("battle"));
 $("backLobby").addEventListener("click",()=>showScreen("lobby"));
 $("gameOverLobby").addEventListener("click",()=>showScreen("lobby"));
-document.querySelectorAll("[data-screen]").forEach(btn=>btn.addEventListener("click",()=>showScreen(btn.dataset.screen)));
+document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener("click",()=>showScreen(btn.dataset.screen)));
+$("authOpen").addEventListener("click",openAuth);
+$("lobbyAccountButton").addEventListener("click",openAuth);
+$("lobbyAuthTile").addEventListener("click",openAuth);
+$("lobbyBottomAccount").addEventListener("click",openAuth);
+$("authClose").addEventListener("click",closeAuth);
+$("authModal").addEventListener("click",event=>{if(event.target===$("authModal"))closeAuth()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAuth()});
+$("authLoginTab").addEventListener("click",()=>setAuthMode("login"));
+$("authSignupTab").addEventListener("click",()=>setAuthMode("signup"));
+$("authSignIn").addEventListener("click",signIn);
+$("authSignUp").addEventListener("click",signUp);
+$("authSignOut").addEventListener("click",signOut);
 $("summonBtn").addEventListener("click",summon);
 $("mergeBtn").addEventListener("click",mergeUnits);
 $("moveBtn").addEventListener("click",()=>{
  moveMode=!moveMode;moveSource=null;selectedSlots.clear();renderBoard();
  log(moveMode?"이동할 펄서를 선택한 다음 빈 배치 칸을 눌러 줘.":"배치 이동을 종료했어.");
-});
-$("coopBtn").addEventListener("click",()=>{
- if(waveActive)return;coopPractice=!coopPractice;allyClock=0;
- $("coopBtn").textContent=coopPractice?"협동 연습: ON":"협동 연습: OFF";
- log(coopPractice?"AI 동료가 3.2초마다 지원 공격을 해.":"협동 연습을 종료했어.",coopPractice?"good":"");
 });
 $("startWave").addEventListener("click",beginWave);
 $("pauseBtn").addEventListener("click",()=>{
@@ -888,7 +954,7 @@ setInterval(()=>{
  saveClock++;if(saveClock%5===0)persist();
  if($("researchScreen").classList.contains("active"))renderTree();
 },1000);
-renderBoard();updateStats();renderTree();persist();showScreen("lobby");
+renderBoard();updateStats();renderTree();refreshAuth();setAuthMode("login");persist();showScreen("lobby");
 requestAnimationFrame(frame);
 })();
 </script>
