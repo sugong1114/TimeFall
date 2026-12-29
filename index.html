@@ -167,7 +167,7 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
  .fusion-note{font-size:8px}
 }
 
-/* Lobby and one-screen H-route battle layout */
+/* Lobby and one-screen solo board layout */
 .lobby-hero{min-height:min(760px,calc(100svh - 145px));position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;background:radial-gradient(ellipse at 50% 35%,#234466 0%,#13233d 40%,#0b1324 80%);border-color:#355477}
 .lobby-stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 14% 20%,#c1faff99 0 1px,transparent 2px),radial-gradient(circle at 83% 26%,#a5c4ff99 0 1px,transparent 2px),radial-gradient(circle at 70% 76%,#b3eaff88 0 1px,transparent 2px),radial-gradient(circle at 26% 72%,#a5c4ff88 0 1px,transparent 2px),radial-gradient(circle at 50% 12%,#d6ecff77 0 1px,transparent 2px);background-size:100% 100%}
 .lobby-kicker{position:relative;color:#8fbed7;font-size:10px;letter-spacing:.28em;font-weight:800}
@@ -201,8 +201,8 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .board-guidance{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#829bb9;font-size:8px;margin:5px 0}
 #selectionInfo{color:#bfe9ee}
 .board-shell{flex:1;min-height:0;display:grid;place-items:center}
-.unit-board{position:relative;width:min(100%,calc(100svh - 220px),570px);max-height:100%;aspect-ratio:1;isolation:isolate}
-.board-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:3px}
+.unit-board{position:relative;width:min(100%,calc((100svh - 220px)*1.75),570px);max-height:100%;aspect-ratio:7 / 4;isolation:isolate}
+.board-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px}
 .path-cell{border:1px solid #4a7192;border-radius:6px;background:linear-gradient(145deg,#28445f,#15263e);display:grid;place-items:center;color:#8db5d3;font-size:clamp(10px,2vw,18px);font-weight:800;text-shadow:0 0 10px #65cddd66;box-shadow:inset 0 0 12px #8fc6e018}
 .path-cell.cross{background:linear-gradient(90deg,#24445e,#34536e,#24445e);border-color:#6593b3}
 .path-cell span{opacity:.46}
@@ -471,6 +471,10 @@ body.is-battle .battle-layout{height:100%}
  .bottom-nav{padding-left:4px;padding-right:4px}.bottom-nav button{font-size:7px}
 }
 
+
+/* Exact solo board proportions: 7 columns × 4 rows */
+.unit-board{aspect-ratio:7 / 4;width:min(100%,calc((100svh - 220px)*1.75),570px)}
+.board-grid{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -580,14 +584,14 @@ body.is-battle .battle-layout{height:100%}
       </div>
       <section class="deploy-panel">
         <div class="deploy-head">
-          <div><div class="eyebrow">N-ROUTE · 7 × 7 BOARD</div><div class="deploy-title">펄서 배치 구역 <span id="unitCount">0 / 30</span></div></div>
+          <div><div class="eyebrow">SOLO ROUTE · 7 × 4 BOARD</div><div class="deploy-title">펄서 배치 구역 <span id="unitCount">0 / 30</span></div></div>
           <div class="deploy-actions">
             <button class="btn primary" id="summonBtn">랜덤 소환 · 50</button>
             <button class="btn subtle" id="mergeBtn" disabled>융합 (2~4)</button>
             <button class="btn subtle" id="moveBtn">이동</button>
           </div>
         </div>
-        <div class="board-guidance"><span>밝은 통로가 적의 경로야. 나머지 30칸은 모두 네 펄서 배치 공간이야.</span><span id="selectionInfo">선택 0 / 4</span></div>
+        <div class="board-guidance"><span>윗줄 전체와 양쪽 바깥줄이 적의 경로야. 가운데 15칸에 펄서를 배치해.</span><span id="selectionInfo">선택 0 / 4</span></div>
         <div class="board-shell">
           <div class="unit-board" id="unitBoard">
             <div class="board-grid" id="boardGrid"></div>
@@ -746,11 +750,11 @@ const research={
  loot:{name:"전리품 탐색",desc:"적 처치 보상이 단계마다 5% 증가해.",parent:"economy",max:10,cost:30,level:0},
  residue:{name:"잔여물 분석",desc:"5웨이브마다 발생하는 잔여물 피해가 단계마다 3% 감소해.",parent:"loot",max:10,cost:35,level:0}
 };
-const PATH_SOLO=[{r:0,c:0},{r:1,c:0},{r:2,c:0},{r:3,c:0},{r:4,c:0},{r:5,c:0},{r:6,c:0},{r:5,c:1},{r:4,c:2},{r:3,c:3},{r:2,c:4},{r:1,c:5},{r:0,c:6},{r:1,c:6},{r:2,c:6},{r:3,c:6},{r:4,c:6},{r:5,c:6},{r:6,c:6}];
+const PATH_SOLO=[{r:3,c:0},{r:2,c:0},{r:1,c:0},{r:0,c:0},{r:0,c:1},{r:0,c:2},{r:0,c:3},{r:0,c:4},{r:0,c:5},{r:0,c:6},{r:1,c:6},{r:2,c:6},{r:3,c:6}];
 const PATH_KEYS=new Set(PATH_SOLO.map(p=>p.r+","+p.c));
-const PLACEMENT_CELLS=Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>({r,c}))).flat().filter(p=>!PATH_KEYS.has(p.r+","+p.c));
+const PLACEMENT_CELLS=Array.from({length:4},(_,r)=>Array.from({length:7},(_,c)=>({r,c}))).flat().filter(p=>!PATH_KEYS.has(p.r+","+p.c));
 const SLOT_INDEX=new Map(PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
-const MAX_SLOTS=PLACEMENT_CELLS.length;
+const MAX_SLOTS=PLACEMENT_CELLS.length; // 15 deployment cells on the 7 × 4 solo board
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
 let enemies=[],units=[],selectedSlots=new Set(),moveMode=false,moveSource=null;
@@ -860,7 +864,7 @@ function renderBoard(){
  const grid=$("boardGrid");grid.innerHTML="";
  const glow={basic:"#72e4ed",accel:"#ffc76e",reverse:"#bca3ff",freeze:"#88caff",collapse:"#ff8294"};
  const routeIndex=new Map(PATH_SOLO.map((p,i)=>[p.r+","+p.c,i]));
- for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+ for(let r=0;r<4;r++)for(let c=0;c<7;c++){
   const key=r+","+c;
   if(isPathCell(r,c)){
    const cell=document.createElement("div"),step=routeIndex.get(key);
@@ -953,7 +957,7 @@ function interpolatePath(e){
 }
 function updateEnemyVisual(e){
  const p=interpolatePath(e);
- e.el.style.left=((p.c+.5)/7*100)+"%";e.el.style.top=((p.r+.5)/7*100)+"%";
+ e.el.style.left=((p.c+.5)/7*100)+"%";e.el.style.top=((p.r+.5)/4*100)+"%";
  e.el.classList.toggle("frozen",performance.now()<e.freezeUntil);
  e.el.querySelector(".enemy-bar i").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
  e.el.querySelector(".enemy-time i").style.width=Math.max(0,e.time/e.baseTime*100)+"%";
