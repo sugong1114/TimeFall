@@ -475,6 +475,12 @@ body.is-battle .battle-layout{height:100%}
 /* Exact solo board proportions: 7 columns × 4 rows */
 .unit-board{aspect-ratio:7 / 4;width:min(100%,calc((100svh - 220px)*1.75),570px)}
 .board-grid{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+
+/* Drag-to-merge only: Pulsars cannot be repositioned into empty spaces */
+.board-slot.occupied{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.board-slot.dragging{opacity:.35;outline:2px solid #7de7ed;outline-offset:2px}
+.board-slot.drag-over{border:2px solid #8bf0c0!important;box-shadow:0 0 18px #72e6b755!important;transform:scale(1.03)}
+.drag-ghost{position:fixed;z-index:9999;left:0;top:0;pointer-events:none;opacity:.88;transform:translate(-50%,-50%) scale(1.08);width:clamp(44px,9vw,74px);height:clamp(44px,9vw,74px);box-shadow:0 12px 35px #000a}
 </style>
 </head>
 <body>
@@ -584,14 +590,13 @@ body.is-battle .battle-layout{height:100%}
       </div>
       <section class="deploy-panel">
         <div class="deploy-head">
-          <div><div class="eyebrow">SOLO ROUTE · 7 × 4 BOARD</div><div class="deploy-title">펄서 배치 구역 <span id="unitCount">0 / 30</span></div></div>
+          <div><div class="eyebrow">SOLO ROUTE · 7 × 4 BOARD</div><div class="deploy-title">펄서 배치 구역 <span id="unitCount">0 / 15</span></div></div>
           <div class="deploy-actions">
             <button class="btn primary" id="summonBtn">랜덤 소환 · 50</button>
-            <button class="btn subtle" id="mergeBtn" disabled>융합 (2~4)</button>
-            <button class="btn subtle" id="moveBtn">이동</button>
+
           </div>
         </div>
-        <div class="board-guidance"><span>윗줄 전체와 양쪽 바깥줄이 적의 경로야. 가운데 15칸에 펄서를 배치해.</span><span id="selectionInfo">선택 0 / 4</span></div>
+        <div class="board-guidance"><span>같은 종류 · 같은 단계의 펄서를 다른 펄서 위로 드래그하면 합체해.</span><span id="selectionInfo">드래그 합체</span></div>
         <div class="board-shell">
           <div class="unit-board" id="unitBoard">
             <div class="board-grid" id="boardGrid"></div>
@@ -599,7 +604,7 @@ body.is-battle .battle-layout{height:100%}
             <div class="shot-overlay" id="shotLayer"></div>
           </div>
         </div>
-        <div class="fusion-note">5종 모두 소환 가능 · 선택한 2~4개 중 결과 종류가 무작위로 결정돼.</div>
+        <div class="fusion-note">같은 종류와 같은 단계끼리만 합체 가능 · 결과 펄서 종류는 매번 5종 중 무작위로 바뀌어.</div>
       </section>
       <div class="controls battle-controls">
         <button class="btn primary" id="startWave">웨이브 시작</button>
@@ -613,7 +618,7 @@ body.is-battle .battle-layout{height:100%}
   <aside class="side hidden-stats" aria-hidden="true">
     <b id="hpText">250 / 250</b><i id="hpBar"></i><b id="waveText">0</b><i id="waveBar"></i>
     <b id="waveStat">0</b><b id="kills">0</b><b id="enemyLevel">1</b><b id="requiredHits">14</b>
-    <b id="unitCountStat">0 / 30</b><b id="remaining">0</b><i id="enemyBar"></i>
+    <b id="unitCountStat">0 / 15</b><b id="remaining">0</b><i id="enemyBar"></i>
     <div id="logList"><div class="log-item good">TIMEFALL 시작!</div></div>
   </aside>
 </div>
@@ -757,7 +762,7 @@ const SLOT_INDEX=new Map(PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
 const MAX_SLOTS=PLACEMENT_CELLS.length; // 15 deployment cells on the 7 × 4 solo board
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
-let enemies=[],units=[],selectedSlots=new Set(),moveMode=false,moveSource=null;
+let enemies=[],units=[],selectedSlots=new Set(),dragState=null;
 let gameEnded=false,selectedResearch=null,speed=1;
 let toastTimer=0,last=performance.now(),saveClock=0;
 let authUser=null,authProfile=null,authMode="login";
@@ -878,36 +883,95 @@ function renderBoard(){
    if(u)cell.style.setProperty("--glow",glow[u.type]);
    if(u)cell.innerHTML='<span class="stage-chip">◆ '+u.stage+'</span><span class="unit-icon">'+types[u.type].icon+'</span><b>'+types[u.type].name+'</b>';
    else cell.innerHTML="";
-   if(selectedSlots.has(slot))cell.classList.add("selected");
-   if(moveSource===slot)cell.classList.add("move-source");
-   cell.addEventListener("click",()=>clickSlot(slot));grid.appendChild(cell);
+   cell.addEventListener("pointerdown",event=>beginUnitDrag(event,slot));
+   grid.appendChild(cell);
   }
  }
  $("unitCount").textContent=units.length+" / "+MAX_SLOTS;
  $("unitCountStat").textContent=units.length+" / "+MAX_SLOTS;
- $("selectionInfo").textContent="선택 "+selectedSlots.size+" / 4";
- $("mergeBtn").disabled=selectedSlots.size<2||selectedSlots.size>4;
- $("mergeBtn").textContent=selectedSlots.size>=2?"융합 ("+selectedSlots.size+")":"융합 (2~4)";
+ $("selectionInfo").textContent="같은 종류 · 같은 단계로 드래그";
  $("summonBtn").disabled=energy<50||emptySlots().length===0||gameEnded;
- $("moveBtn").textContent=moveMode?(moveSource===null?"이동할 펄서 선택":"빈칸 선택"):"이동";
 }
-function clickSlot(slot){
- const u=unitAt(slot);
- if(moveMode){
-  if(moveSource===null){
-   if(!u){log("먼저 이동할 펄서를 선택해 줘.");return}
-   moveSource=slot;selectedSlots.clear();renderBoard();return;
+function beginUnitDrag(event,slot){
+ const unit=unitAt(slot);
+ if(!unit||gameEnded||event.button!==0||dragState)return;
+ event.preventDefault();
+ const source=event.currentTarget;
+ dragState={sourceSlot:slot,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false,ghost:null,hover:null};
+ source.classList.add("dragging");
+ try{source.setPointerCapture(event.pointerId)}catch(error){}
+}
+function moveUnitDrag(event){
+ if(!dragState||event.pointerId!==dragState.pointerId)return;
+ const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
+ if(!dragState.moved&&Math.hypot(dx,dy)<6)return;
+ if(!dragState.moved){
+  dragState.moved=true;
+  const source=document.querySelector('[data-slot="'+dragState.sourceSlot+'"]');
+  if(source){
+   dragState.ghost=source.cloneNode(true);
+   dragState.ghost.classList.remove("dragging");
+   dragState.ghost.classList.add("drag-ghost");
+   document.body.appendChild(dragState.ghost);
   }
-  if(u){log("빈 배치 칸을 목적지로 선택해 줘.");return}
-  const moving=unitAt(moveSource);if(moving)moving.slot=slot;
-  moveSource=null;moveMode=false;log("펄서 배치를 이동했어.","good");renderBoard();return;
  }
- moveSource=null;
- if(!u){selectedSlots.clear();renderBoard();return}
- if(selectedSlots.has(slot))selectedSlots.delete(slot);
- else if(selectedSlots.size<4)selectedSlots.add(slot);
- else log("융합은 최대 4개까지 선택할 수 있어.","warn");
- renderBoard();
+ if(dragState.ghost){
+  dragState.ghost.style.left=event.clientX+"px";
+  dragState.ghost.style.top=event.clientY+"px";
+ }
+ const hit=document.elementFromPoint(event.clientX,event.clientY);
+ const target=hit&&hit.closest?hit.closest(".board-slot"):null;
+ const targetSlot=target?Number(target.dataset.slot):null;
+ if(dragState.hover!==null){
+  const previous=document.querySelector('[data-slot="'+dragState.hover+'"]');
+  if(previous)previous.classList.remove("drag-over");
+ }
+ dragState.hover=targetSlot!==null&&targetSlot!==dragState.sourceSlot?targetSlot:null;
+ if(dragState.hover!==null){
+  const next=document.querySelector('[data-slot="'+dragState.hover+'"]');
+  if(next)next.classList.add("drag-over");
+ }
+}
+function endUnitDrag(event){
+ if(!dragState||event.pointerId!==dragState.pointerId)return;
+ const state=dragState;
+ const hit=document.elementFromPoint(event.clientX,event.clientY);
+ const target=hit&&hit.closest?hit.closest(".board-slot"):null;
+ const targetSlot=target?Number(target.dataset.slot):null;
+ clearUnitDrag();
+ if(!state.moved||targetSlot===null||targetSlot===state.sourceSlot)return;
+ mergeUnits(state.sourceSlot,targetSlot);
+}
+function clearUnitDrag(){
+ if(!dragState)return;
+ const source=document.querySelector('[data-slot="'+dragState.sourceSlot+'"]');
+ if(source)source.classList.remove("dragging");
+ if(dragState.hover!==null){
+  const target=document.querySelector('[data-slot="'+dragState.hover+'"]');
+  if(target)target.classList.remove("drag-over");
+ }
+ if(dragState.ghost)dragState.ghost.remove();
+ dragState=null;
+}
+function mergeUnits(sourceSlot,targetSlot){
+ const source=unitAt(sourceSlot),target=unitAt(targetSlot);
+ if(!source||!target)return;
+ if(source.type!==target.type){
+  log("종류가 같은 펄서끼리만 합체할 수 있어.","warn");return;
+ }
+ if(source.stage!==target.stage){
+  log("단계가 같은 펄서끼리만 합체할 수 있어.","warn");return;
+ }
+ if(source.stage>=10){
+  log("최대 단계라 더 이상 합체할 수 없어.","warn");return;
+ }
+ const pool=Object.keys(types);
+ const resultType=pool[Math.floor(Math.random()*pool.length)];
+ const resultStage=source.stage+1;
+ units=units.filter(u=>u.slot!==sourceSlot&&u.slot!==targetSlot);
+ units.push({id:Date.now()+Math.random(),type:resultType,stage:resultStage,slot:targetSlot,cd:.2});
+ renderBoard();updateStats();
+ log("합체 성공! "+types[resultType].name+" 펄서 · STAGE "+resultStage+" (무작위 변환)","good");
 }
 function summon(){
  if(gameEnded)return;
@@ -1045,12 +1109,12 @@ function endGame(){
  log("TIME CORE 붕괴 · 방어 종료","bad");persist();updateStats();
 }
 function restart(){
- enemies.forEach(e=>e.el.remove());enemies=[];units=[];selectedSlots.clear();
- moveMode=false;moveSource=null;wave=0;hp=250;energy=250;residue=0;enemyLevel=1;kills=0;
+ enemies.forEach(e=>e.el.remove());enemies=[];units=[];selectedSlots.clear();clearUnitDrag();
+ wave=0;hp=250;energy=250;residue=0;enemyLevel=1;kills=0;
  waveActive=false;paused=false;gameEnded=false;spawnLeft=0;spawnedThisWave=0;speed=1;
  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;
  $("summonBtn").disabled=false;$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
- log("솔로 모드 준비 완료.","good");log("30개 배치 공간은 모두 네 펄서 전용이야.");
+ log("솔로 모드 준비 완료.","good");log("15개 배치 공간에 펄서를 놓고 같은 종류·단계끼리 드래그해 합체해.");
  renderBoard();updateStats();
 }
 function tick(dt){
@@ -1115,11 +1179,9 @@ $("authSignIn").addEventListener("click",signIn);
 $("authSignUp").addEventListener("click",signUp);
 $("authSignOut").addEventListener("click",signOut);
 $("summonBtn").addEventListener("click",summon);
-$("mergeBtn").addEventListener("click",mergeUnits);
-$("moveBtn").addEventListener("click",()=>{
- moveMode=!moveMode;moveSource=null;selectedSlots.clear();renderBoard();
- log(moveMode?"이동할 펄서를 선택한 다음 빈 배치 칸을 눌러 줘.":"배치 이동을 종료했어.");
-});
+document.addEventListener("pointermove",moveUnitDrag);
+document.addEventListener("pointerup",endUnitDrag);
+document.addEventListener("pointercancel",clearUnitDrag);
 $("startWave").addEventListener("click",beginWave);
 $("pauseBtn").addEventListener("click",()=>{
  if(!waveActive)return;paused=!paused;$("pauseBtn").textContent=paused?"계속하기":"일시 정지";updateStats();
