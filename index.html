@@ -311,7 +311,9 @@ function removeEnemy(e,reason){
   updateStats();
 }
 function fire(type,e){
+  if(type==="reverse"&&e.reverseHit)return;
   const r=researchLevel(type), base=types[type], stage=towerStage;
+  if(type==="reverse")e.reverseHit=true;
   let damage=base.damage;
   damage*=Math.max(.25,1-(stage-1)*.06);
   damage*=1+researchLevel("damage")*.05;
@@ -373,8 +375,9 @@ function tick(dt){
     towerIntervals[type]-=dt;
     const base=types[type],int=Math.max(.25,base.interval-researchLevel("speed")*.005);
     if(towerIntervals[type]<=0&&enemies.length){
-      const target=enemies.slice().sort((a,b)=>b.x-a.x)[0];
-      fire(type,target);towerIntervals[type]=int;
+      const candidates=type==="reverse"?enemies.filter(e=>!e.reverseHit):enemies;
+      const target=candidates.slice().sort((a,b)=>b.x-a.x)[0];
+      if(target)fire(type,target);towerIntervals[type]=int;
     }
   });
   enemies.slice().forEach(e=>{
