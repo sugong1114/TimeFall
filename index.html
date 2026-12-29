@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d1a">
 <title>TIMEFALL — When Time Collapses</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#080c18;--panel:#10182a;--panel2:#141f35;--line:#263856;--text:#eef5ff;--muted:#93a5c3;--cyan:#69e8ee;--gold:#ffd27a;--red:#ff7187;--green:#86e3b1}
 *{box-sizing:border-box}
@@ -280,6 +281,76 @@ body.is-battle .footer-note{display:none}
  .battle-controls{gap:4px;padding-bottom:2px}
  .battle-controls .btn{font-size:8px;padding:6px 7px}
 }
+
+/* Account UI and Random Dice-inspired lobby, TIMEFALL original layout */
+.account-chip{border:1px solid #45617f;border-radius:11px;background:#142640;color:#d9efff;padding:8px 12px;font-size:11px;font-weight:800;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby-home{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.lobby-account{display:flex;align-items:center;gap:12px;padding:12px 15px}
+.avatar-orb{width:42px;height:42px;flex:0 0 auto;border:1px solid #71dce8;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#31617a,#111f36 70%);color:#b9ffff;font-size:22px;box-shadow:0 0 20px #60d5e733}
+.lobby-account-copy{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}
+.lobby-account-copy small,.mode-copy small,.auth-head small{font-size:8px;color:#7fa5c7;letter-spacing:.18em;font-weight:800}
+.lobby-account-copy b{font-size:14px}.lobby-account-copy span{font-size:9px;color:#879fbc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lobby-account>.btn{font-size:10px;padding:7px 11px}
+.lobby-hero{min-height:435px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:29px 22px 16px;background:radial-gradient(ellipse at 50% 20%,#294b70 0%,#162a47 41%,#0b1426 82%);border-color:#3c5d7e}
+.lobby-stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 14% 20%,#c1faff99 0 1px,transparent 2px),radial-gradient(circle at 83% 26%,#a5c4ff99 0 1px,transparent 2px),radial-gradient(circle at 70% 76%,#b3eaff88 0 1px,transparent 2px),radial-gradient(circle at 26% 72%,#a5c4ff88 0 1px,transparent 2px),radial-gradient(circle at 50% 12%,#d6ecff77 0 1px,transparent 2px);background-size:100% 100%}
+.portal-ring{position:absolute;top:36px;width:180px;height:180px;border:1px solid #5edce955;border-radius:50%;box-shadow:0 0 0 15px #60d6ee0a,0 0 0 31px #60d6ee08,0 0 40px #60d6ee26;pointer-events:none}
+.lobby-kicker,.lobby-logo,.lobby-subtitle,.lobby-copy,.mode-feature,.lobby-lower-cards{position:relative}
+.lobby-kicker{color:#a0c6df;font-size:9px;letter-spacing:.28em;font-weight:800}
+.lobby-logo{font-size:clamp(36px,7vw,64px);font-weight:950;letter-spacing:.18em;margin:9px 0 0;text-shadow:0 0 35px #62dce888}
+.lobby-subtitle{color:#a9c3df;font-size:9px;letter-spacing:.36em}
+.lobby-copy{color:#b6c8dd;font-size:11px;margin:12px 0 20px}
+.mode-feature{width:min(690px,100%);display:flex;align-items:center;gap:13px;text-align:left;padding:13px 15px;border-radius:15px;border:1px solid #527799;background:linear-gradient(100deg,#172d48eF,#102137ee);box-shadow:0 10px 28px #0004}
+.mode-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#225772,#142a43);border:1px solid #6bdde7;color:#b8ffff;font-size:25px}
+.mode-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.mode-copy b{font-size:15px}.mode-copy span{font-size:9px;color:#9cb2cd;line-height:1.4}
+.lobby-play{font-size:11px;padding:10px 15px;white-space:nowrap}.lobby-play span{margin-left:7px}
+.lobby-lower-cards{width:min(690px,100%);display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.lobby-info-card{display:flex;align-items:center;gap:9px;text-align:left;background:#0a1527cc;border:1px solid #2e4866;border-radius:12px;padding:10px}
+.info-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#18334d;color:#9beaf0;font-size:17px}
+.lobby-info-card div:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.lobby-info-card b{font-size:10px}.lobby-info-card small{font-size:8px;color:#829ab8}
+.info-count{font-size:11px;color:#f0d18a;font-weight:900}
+.text-link{border:0;background:transparent;color:#8de6ed;font-size:9px;font-weight:800}
+.lobby-secondary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.lobby-tile{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;gap:2px 9px;align-items:center;text-align:left;padding:12px}
+.lobby-tile>span{grid-row:1/3;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#19334d;color:#97edf1;font-size:20px}
+.lobby-tile b{font-size:11px}.lobby-tile small{font-size:8px;color:#859dbb}
+.lobby-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;background:#0b1424;border:1px solid #273d59;border-radius:13px}
+.lobby-bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;color:#8199b7;font-size:8px;padding:5px}
+.lobby-bottom-nav button span{font-size:17px}
+.lobby-bottom-nav button.active{color:#b5f7f7}
+.auth-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:#030812d9;backdrop-filter:blur(8px)}
+.auth-modal.open{display:flex}
+.auth-dialog{width:min(420px,100%);max-height:90svh;overflow:auto;padding:18px;background:linear-gradient(155deg,#15243b,#0a1426);border:1px solid #456481;border-radius:18px;box-shadow:0 24px 80px #0009}
+.auth-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.auth-head>div{display:flex;flex-direction:column;gap:4px}.auth-head b{font-size:18px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#0a1425;border-radius:10px;padding:4px;margin-bottom:13px}
+.auth-tabs button{background:transparent;border:0;padding:9px;border-radius:8px;color:#91a6c0;font-size:11px}
+.auth-tabs button.active{background:#1b3854;color:#e5faff}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-form label{display:flex;flex-direction:column;gap:5px;color:#a8bdd5;font-size:10px;font-weight:700}
+.auth-form input{width:100%;padding:11px;border:1px solid #344c68;border-radius:9px;background:#081426;color:#eff9ff;font:inherit;font-size:12px;outline:none}
+.auth-form input:focus{border-color:#67dbe6;box-shadow:0 0 0 2px #67dbe622}
+.auth-form .btn{margin-top:4px}
+.auth-message{min-height:32px;font-size:10px;line-height:1.5;color:#95acc6;margin:12px 0 0}
+.signed-profile{display:flex;align-items:center;gap:11px;padding:13px;background:#0b1729;border:1px solid #2f4966;border-radius:12px;margin-bottom:12px}
+.signed-profile>div:last-child{display:flex;flex-direction:column;gap:4px}.signed-profile b{font-size:13px}.signed-profile small{font-size:9px;color:#8da4c0}
+body.is-battle .top-actions .account-chip{display:none}
+body.is-battle .top-actions .resource:nth-child(n+2){display:none}
+@media(max-width:620px){
+ .lobby-account{padding:9px 10px}.lobby-account-copy span{font-size:8px}
+ .lobby-hero{min-height:0;padding:25px 11px 12px}
+ .lobby-logo{font-size:39px}
+ .lobby-copy{font-size:9px;margin:10px 0 14px}
+ .mode-feature{gap:8px;padding:9px}.mode-mark{width:36px;height:36px;font-size:20px}
+ .mode-copy b{font-size:12px}.mode-copy span{font-size:8px}
+ .lobby-play{font-size:9px;padding:9px 9px}
+ .lobby-lower-cards{gap:6px;margin-top:7px}.lobby-info-card{padding:7px;gap:6px}
+ .info-icon{width:26px;height:26px;font-size:14px}.lobby-info-card b{font-size:9px}.lobby-info-card small{font-size:7px}
+ .lobby-secondary{gap:6px}.lobby-tile{grid-template-columns:27px 1fr;gap:2px 5px;padding:8px}
+ .lobby-tile>span{width:26px;height:26px;font-size:15px}.lobby-tile b{font-size:9px}.lobby-tile small{font-size:7px}
+ .lobby-bottom-nav{padding:3px}.lobby-bottom-nav button{padding:3px;font-size:7px}
+}
 </style>
 </head>
 <body>
@@ -287,6 +358,7 @@ body.is-battle .footer-note{display:none}
 <header class="topbar">
   <div class="brand"><div class="brand-mark">⌁</div><div><h1>TIMEFALL</h1><p>WHEN TIME COLLAPSES</p></div></div>
   <div class="top-actions">
+    <button class="account-chip" id="authOpen" type="button">로그인 / 회원가입</button>
     <div class="resource">◈ 전투 에너지 <b id="energyText">250</b></div>
     <div class="resource">✧ 시간 파편 <b id="shards">80</b></div>
     <div class="resource">⌬ 연구 데이터 <b id="researchPoints">60</b></div>
@@ -296,18 +368,39 @@ body.is-battle .footer-note{display:none}
 </header>
 
 <div class="screen active" id="lobbyScreen">
-  <section class="lobby-hero panel">
-    <div class="lobby-stars"></div>
-    <div class="lobby-kicker">A TEMPORAL DEFENSE STRATEGY</div>
-    <div class="lobby-logo">TIMEFALL</div>
-    <div class="lobby-subtitle">WHEN TIME COLLAPSES</div>
-    <p class="lobby-copy">펄서를 소환하고, 배치하고, 융합해 무너지는 시간의 경로를 지켜라.</p>
-    <button class="btn primary lobby-play" id="enterBattle">전투 시작 <span>▶</span></button>
-    <div class="lobby-links">
-      <button class="lobby-link" data-screen="research"><span>⌬</span><b>통합 연구 트리</b><small>연구 노드 해금 및 강화</small></button>
-      <button class="lobby-link" data-screen="records"><span>◷</span><b>전투 기록</b><small>최고 웨이브와 처치 기록</small></button>
+  <section class="lobby-home">
+    <div class="lobby-account panel">
+      <div class="avatar-orb">⌁</div>
+      <div class="lobby-account-copy"><small>TIMEFALL OPERATOR</small><b id="lobbyProfileName">게스트</b><span id="lobbyProfileMeta">계정에 로그인하면 퓨전체스와 같은 계정을 사용할 수 있어.</span></div>
+      <button class="btn subtle" id="lobbyAccountButton">계정 관리</button>
     </div>
-    <div class="lobby-foot">5 PULSARS · RANDOM SUMMON · FUSION DEFENSE</div>
+    <section class="lobby-hero panel">
+      <div class="lobby-stars"></div><div class="portal-ring"></div>
+      <div class="lobby-kicker">TEMPORAL DEFENSE COMMAND</div>
+      <div class="lobby-logo">TIMEFALL</div>
+      <div class="lobby-subtitle">WHEN TIME COLLAPSES</div>
+      <p class="lobby-copy">펄서를 소환하고 배치해 시간의 붕괴를 막아라.</p>
+      <div class="mode-feature">
+        <div class="mode-mark">◷</div>
+        <div class="mode-copy"><small>MAIN OPERATION</small><b>솔로 모드</b><span>혼자서 펄서를 조합하고 더 높은 웨이브에 도전해.</span></div>
+        <button class="btn primary lobby-play" id="enterBattle">전투 시작 <span>▶</span></button>
+      </div>
+      <div class="lobby-lower-cards">
+        <div class="lobby-info-card"><div class="info-icon">▤</div><div><b>일일 임무</b><small>전투 목표와 보상을 확인해.</small></div><span class="info-count">03</span></div>
+        <div class="lobby-info-card"><div class="info-icon">✧</div><div><b>시간 연구소</b><small>연구 노드를 해금하고 강화해.</small></div><button class="text-link" data-screen="research">열기</button></div>
+      </div>
+    </section>
+    <div class="lobby-secondary">
+      <button class="lobby-tile panel" data-screen="research"><span>⌬</span><b>통합 연구 트리</b><small>연결된 연구를 확장해.</small></button>
+      <button class="lobby-tile panel" data-screen="records"><span>◷</span><b>전투 기록</b><small>최고 웨이브와 처치 기록.</small></button>
+      <button class="lobby-tile panel" id="lobbyAuthTile"><span>♙</span><b>계정 관리</b><small>퓨전체스 계정으로 로그인.</small></button>
+    </div>
+    <div class="lobby-bottom-nav">
+      <button class="active" data-screen="lobby"><span>⌂</span>홈</button>
+      <button data-screen="research"><span>⌬</span>연구</button>
+      <button data-screen="records"><span>◷</span>기록</button>
+      <button id="lobbyBottomAccount"><span>♙</span>계정</button>
+    </div>
   </section>
 </div>
 
@@ -346,7 +439,7 @@ body.is-battle .footer-note{display:none}
       </section>
       <div class="controls battle-controls">
         <button class="btn primary" id="startWave">웨이브 시작</button>
-        <button class="btn subtle" id="coopBtn">협동 연습: OFF</button>
+        
         <button class="btn subtle" id="pauseBtn" disabled>일시 정지</button>
         <button class="btn subtle" id="speedBtn">배속 ×1</button>
       </div>
@@ -402,6 +495,30 @@ body.is-battle .footer-note{display:none}
       <div class="record-card"><span>총 연구 단계</span><b id="recordResearch">0</b></div>
     </div>
   </section>
+</div>
+<div class="auth-modal" id="authModal" aria-hidden="true">
+  <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-head"><div><small>TIMEFALL ACCOUNT</small><b id="authTitle">계정 로그인</b></div><button class="btn subtle" id="authClose">닫기</button></div>
+    <div id="authSignedIn" hidden>
+      <div class="signed-profile"><div class="avatar-orb">⌁</div><div><b id="authUserName">계정</b><small>퓨전체스와 공유하는 Supabase 계정</small></div></div>
+      <button class="btn" id="authSignOut">로그아웃</button>
+    </div>
+    <div id="authForms">
+      <div class="auth-tabs"><button class="active" id="authLoginTab">로그인</button><button id="authSignupTab">회원가입</button></div>
+      <div id="authLoginForm" class="auth-form">
+        <label>아이디<input id="authLoginId" maxlength="20" autocomplete="username" placeholder="퓨전체스 아이디"></label>
+        <label>비밀번호<input id="authLoginPassword" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
+        <button class="btn primary" id="authSignIn">로그인</button>
+      </div>
+      <div id="authSignupForm" class="auth-form" hidden>
+        <label>아이디<input id="authNewId" maxlength="20" autocomplete="username" placeholder="영문·숫자·밑줄, 3~20자"></label>
+        <label>닉네임<input id="authNickname" maxlength="20" placeholder="게임에 표시할 닉네임"></label>
+        <label>비밀번호<input id="authNewPassword" type="password" minlength="6" autocomplete="new-password" placeholder="6자 이상"></label>
+        <button class="btn primary" id="authSignUp">회원가입</button>
+      </div>
+      <p class="auth-message" id="authMessage">퓨전체스에서 사용하던 아이디와 비밀번호로 로그인할 수 있어.</p>
+    </div>
+  </div>
 </div>
 <div class="footer-note">TIMEFALL PROTOTYPE 0.1 · ALL FIVE PULSARS UNLOCKED · PROGRESS SAVED ON THIS DEVICE</div>
 </div>
