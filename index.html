@@ -366,7 +366,7 @@ body.is-battle .top-actions .resource:first-of-type{display:flex}
 .profile-avatar{width:34px;height:34px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;border:1px solid #68dbe5;background:radial-gradient(circle,#32617b,#102037);color:#d4ffff;font-size:19px}
 .profile-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
 .profile-copy small{font-size:7px;color:#7d9ab8;letter-spacing:.1em;white-space:nowrap}
-.profile-copy b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-copy b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-rank{color:#d1b77f!important}
 .lobby-currencies{display:flex;align-items:center;gap:4px}
 .currency-chip{min-width:48px;border:1px solid #2a405c;border-radius:9px;background:#101c30;padding:6px 7px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .currency-chip span{font-size:7px;color:#8fa7c2;white-space:nowrap}.currency-chip b{font-size:11px;color:#f0f6ff;font-variant-numeric:tabular-nums}
@@ -453,7 +453,7 @@ body.is-battle .top-actions .resource:first-of-type{display:flex}
 .menu-muted{display:block;color:#758ca8;font-size:7px;margin-top:6px}
 .notice-entry{padding:12px;border:1px solid #2e4965;border-radius:11px;background:#0c182a;display:flex;flex-direction:column;gap:7px}
 .notice-entry b{font-size:11px}.notice-entry small{font-size:9px;color:#95abc5;line-height:1.6}
-#mainLobbyHeader,#mainBottomNav{display:block}
+
 body.is-battle .app{max-width:none;height:100svh;padding:4px 5px 4px}
 body.is-battle #mainLobbyHeader,body.is-battle #mainBottomNav{display:none}
 body.is-battle .screen.active{height:100%}
@@ -477,9 +477,10 @@ body.is-battle .battle-layout{height:100%}
 <div class="app">
 
 <header class="lobby-topbar" id="mainLobbyHeader">
+  <span id="energyText" hidden>250</span><span id="residueTop" hidden>0</span>
   <button class="profile-chip" id="authOpen" type="button" aria-label="계정 로그인 및 관리">
     <span class="profile-avatar">⌁</span>
-    <span class="profile-copy"><small>TIMEFALL OPERATOR</small><b id="lobbyProfileName">게스트</b><small id="lobbyProfileMeta">계정 연결하기</small></span>
+    <span class="profile-copy"><small>TIMEFALL OPERATOR</small><b id="lobbyProfileName">게스트</b><small class="profile-rank">ARENA 01 · TROPHY —</small><small id="lobbyProfileMeta">계정 연결하기</small></span>
   </button>
   <div class="lobby-currencies">
     <div class="currency-chip"><span>◈ 골드</span><b id="shards">80</b></div>
