@@ -36,8 +36,8 @@ Open index.html in a modern browser, or enable GitHub Pages:
 - **Random summoning:** all five Pulsar types are available. Each summon costs 50 in-match energy and places a random Pulsar in an empty deployment space. Summoning remains available during a wave.
 - **Placement:** move a Pulsar to an empty deployment space. A Pulsar automatically targets enemies within its range.
 - **Visible projectiles:** each shot animates from the Pulsar's board position to its target.
-- **Fusion:** select 2–4 Pulsars. The resulting Pulsar type is selected randomly from the types used as ingredients.
-- **Fusion stage rule (temporary prototype rule):** the resulting stage is the highest ingredient stage plus the number of consumed Pulsars minus one, capped at stage 10.
+- **Drag-to-fuse:** dragging a Pulsar onto another Pulsar fuses them only when both are the same type and same stage. A drop onto an empty deployment space does nothing; normal repositioning is disabled.
+- **Fusion result:** each successful fusion consumes both source Pulsars, creates one Pulsar in the target space, increases the stage by one, and randomly changes its type among all five Pulsar types. Fusion is capped at stage 10.
 - **Distinct Pulsars:**
   - Basic reduces an enemy's remaining time.
   - Acceleration makes the enemy's time flow faster temporarily.
