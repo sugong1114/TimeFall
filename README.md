@@ -32,7 +32,7 @@ Open index.html in a modern browser, or enable GitHub Pages:
 
 ## Solo gameplay
 
-- **7 × 7 N-shaped route:** the enemy path starts at the upper-left, travels down the left edge, diagonally up-right to the upper-right, and then down the right edge. The route occupies 19 cells and leaves exactly 30 deployment spaces.
+- **7 × 4 solo board:** the entire top row (7 cells) and the left/right cells of the three rows beneath it form the enemy route. The route occupies 13 cells and leaves exactly 15 deployment spaces in the middle five columns of those three rows. No X or plus symbols are printed on the board; route and placement cells are shown by their tile styling.
 - **Random summoning:** all five Pulsar types are available. Each summon costs 50 in-match energy and places a random Pulsar in an empty deployment space. Summoning remains available during a wave.
 - **Placement:** move a Pulsar to an empty deployment space. A Pulsar automatically targets enemies within its range.
 - **Visible projectiles:** each shot animates from the Pulsar's board position to its target.
