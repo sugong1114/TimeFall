@@ -346,7 +346,7 @@ function renderBoard(){
  $("selectionInfo").textContent="선택 "+selectedSlots.size+" / 4";
  $("mergeBtn").disabled=selectedSlots.size<2||selectedSlots.size>4;
  $("mergeBtn").textContent=selectedSlots.size>=2?"선택 융합 ("+selectedSlots.size+")":"선택 융합 (2~4)";
- $("summonBtn").disabled=energy<50||emptySlots().length===0||waveActive;
+ $("summonBtn").disabled=energy<50||emptySlots().length===0||waveActive||gameEnded;
  $("moveBtn").textContent=moveMode?(moveSource===null?"이동할 펄서 선택":"빈 슬롯 선택"):"배치 이동";
 }
 function clickSlot(slot){
@@ -474,9 +474,9 @@ function endGame(){
 }
 function restart(){
  enemies.forEach(e=>e.el.remove());enemies=[];units=[];selectedSlots.clear();moveMode=false;moveSource=null;
- wave=0;hp=250;energy=250;residue=0;enemyLevel=1;kills=0;waveActive=false;paused=false;gameEnded=false;spawnLeft=0;speed=1;allyClock=0;
+ wave=0;hp=250;energy=250;residue=0;enemyLevel=1;kills=0;waveActive=false;paused=false;gameEnded=false;spawnLeft=0;speed=1;allyClock=0;coopPractice=false;
  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;
- $("summonBtn").disabled=false;$("coopBtn").disabled=false;$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
+ $("summonBtn").disabled=false;$("coopBtn").disabled=false;$("coopBtn").textContent="협동 연습: OFF";$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
  log("5종 펄서를 모두 소환할 수 있어.","good");log("랜덤 소환 후 라인에 배치하고, 2~4개를 선택해 융합해.");
  renderBoard();updateStats();
 }
