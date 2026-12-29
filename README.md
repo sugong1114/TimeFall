@@ -13,11 +13,18 @@ Open index.html in a modern browser, or enable GitHub Pages:
 3. Select main and /(root), then save.
 4. Open the Pages URL shown by GitHub.
 
-## Lobby and account
+## Portrait-first lobby
 
-- The app opens at the TIMEFALL lobby. Choose **솔로 모드 / 전투 시작** to enter a run.
-- The lobby includes profile status, resource summaries, mission and research shortcuts, and links to research and battle records.
-- Login uses the same Supabase project and the same username-to-internal-email convention as Fusion Chess. Existing Fusion Chess account IDs and passwords can be used here.
+- The main menu is designed around a vertical/mobile layout.
+- The top bar contains the shared-account profile, gold (the existing time-shard balance), diamonds (display-only placeholder), and research currency.
+- The five bottom tabs are **Shop, Deck, Battle, Research, and Social**.
+- The lobby previews all five initially unlocked Pulsars and a support-character slot.
+- Solo mode is playable. Co-op and Arena/PvP are shown as coming soon until real online matchmaking is implemented. No AI teammate or AI opponent is used.
+- The menu includes account access, sound-setting placeholders, coupon status, and a development notice. Sound, coupon redemption, and the related online systems are not active yet.
+
+## Account
+
+- Login uses the same Supabase project and username-to-internal-email convention as Fusion Chess. Existing Fusion Chess account IDs and passwords can be used here.
 - The login uses Supabase Auth email/password methods. The synthetic email address is generated from the entered username; no real email address is requested.
 - New registrations need the same Supabase Auth email-confirmation setting used by the Fusion Chess username-based flow. If signup returns no session, check that project setting in the Supabase dashboard.
 - The authenticated profile name is read from the shared profiles table when available, with Auth user metadata as a fallback.
@@ -25,9 +32,8 @@ Open index.html in a modern browser, or enable GitHub Pages:
 
 ## Solo gameplay
 
-- **Solo mode only:** there is no AI opponent, simulated teammate, or second-side Pulsar board. All 30 deployment spaces belong to the single player.
-- **7 × 7 H-shaped board:** the central horizontal corridor and both outer vertical corridors form the enemy route. All other cells are deployment spaces. The board has 30 spaces in total.
-- **Random summoning:** all five Pulsar types are available. Each summon costs 50 in-match energy and places a random Pulsar in an empty space. Summoning remains available during a wave.
+- **7 × 7 N-shaped route:** the enemy path starts at the upper-left, travels down the left edge, diagonally up-right to the upper-right, and then down the right edge. The route occupies 19 cells and leaves exactly 30 deployment spaces.
+- **Random summoning:** all five Pulsar types are available. Each summon costs 50 in-match energy and places a random Pulsar in an empty deployment space. Summoning remains available during a wave.
 - **Placement:** move a Pulsar to an empty deployment space. A Pulsar automatically targets enemies within its range.
 - **Visible projectiles:** each shot animates from the Pulsar's board position to its target.
 - **Fusion:** select 2–4 Pulsars. The resulting Pulsar type is selected randomly from the types used as ingredients.
@@ -43,4 +49,4 @@ Open index.html in a modern browser, or enable GitHub Pages:
 
 ## Prototype status
 
-Online co-op matchmaking, PvP, cloud-synced TIMEFALL progression, final art, and balance tuning are not implemented yet.
+Real online co-op matchmaking, Arena/PvP matchmaking, friends/room codes, shop transactions, support characters, audio, coupon redemption, cloud-synced TIMEFALL progression, final art, and balance tuning are not implemented yet.
