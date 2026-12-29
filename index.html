@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d1a">
+<title>TIMEFALL — When Time Collapses</title>
+<style>
+:root{--bg:#080c18;--panel:#10182a;--panel2:#141f35;--line:#263856;--text:#eef5ff;--muted:#93a5c3;--cyan:#69e8ee;--gold:#ffd27a;--red:#ff7187;--green:#86e3b1}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 52% -20%,#23375d 0%,#111a30 38%,var(--bg) 75%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.app{max-width:1440px;margin:0 auto;padding:24px clamp(14px,3vw,38px) 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:46px;height:46px;border:1px solid #5fdbe6;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-size:25px;background:linear-gradient(145deg,#1e4259,#10192e);box-shadow:0 0 28px #44d7e522}
+.brand h1{font-size:25px;letter-spacing:.16em;margin:0;font-weight:850}
+.brand p{font-size:10px;letter-spacing:.24em;color:#91a9c8;margin:4px 0 0}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.resource{background:#111c30;border:1px solid #263854;border-radius:12px;padding:9px 13px;color:#c5d4e8;font-size:12px;display:flex;gap:8px;align-items:center}
+.resource b{color:white;font-variant-numeric:tabular-nums}
+.nav{display:flex;gap:6px;background:#0b1324;padding:5px;border:1px solid #21314d;border-radius:14px}
+.nav button{border:0;background:transparent;color:#8ea2c2;padding:9px 15px;border-radius:10px;font-size:12px;font-weight:700}
+.nav button.active{background:#1c3551;color:#e9fbff;box-shadow:inset 0 0 0 1px #3f7891}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.panel{background:linear-gradient(155deg,#121d32ed,#0d1526f5);border:1px solid #253653;border-radius:18px;box-shadow:0 18px 55px #0005}
+.panel-head{padding:16px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eyebrow{font-size:10px;letter-spacing:.19em;color:#7f9ab9;font-weight:800;text-transform:uppercase}
+.panel-title{font-size:16px;font-weight:800;margin-top:4px}
+.pill{border:1px solid #38516c;color:#b8cde2;border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.07em}
+#arena{height:390px;position:relative;overflow:hidden;margin:0 14px 14px;border-radius:14px;border:1px solid #304866;background:linear-gradient(180deg,#0e1e33 0%,#10182c 47%,#172239 100%)}
+#arena:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#81b8d00c 1px,transparent 1px),linear-gradient(90deg,#81b8d00c 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(transparent,#000 18%,#000 90%,transparent)}
+.aurora{position:absolute;width:48%;height:180px;left:25%;top:-90px;background:#63dbe81c;filter:blur(40px);border-radius:50%}
+.track{position:absolute;left:3%;right:8%;top:47%;height:52px;border-top:1px solid #6cd5e455;border-bottom:1px solid #6cd5e455;background:linear-gradient(90deg,#253d58a8,#182a42aa);box-shadow:0 0 35px #49bccc12}
+.track:before{content:"";position:absolute;left:0;right:0;top:24px;border-top:2px dashed #8ac8d65c}
+.track-label{position:absolute;left:4%;top:calc(47% - 27px);color:#7894b8;font-size:9px;letter-spacing:.2em}
+.core{position:absolute;right:1.5%;top:39%;width:76px;height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:3}
+.core-orb{width:52px;height:52px;border-radius:50%;border:2px solid #7ce6ec;background:radial-gradient(circle,#a6ffff 0%,#287c99 22%,#132c49 62%,#091326 100%);box-shadow:0 0 20px #57dce899,0 0 55px #54c9f144;animation:pulse 2.5s infinite}
+.core span{font-size:8px;letter-spacing:.15em;color:#9ceaf1;font-weight:800}
+@keyframes pulse{50%{box-shadow:0 0 34px #57dce8cc,0 0 70px #54c9f166}}
+.tower-row{position:absolute;left:5%;right:10%;bottom:18px;display:flex;justify-content:space-around;align-items:end;z-index:4}
+.tower{width:65px;display:flex;align-items:center;flex-direction:column;gap:5px;position:relative}
+.tower-base{width:48px;height:28px;border:1px solid #4d6683;border-radius:10px 10px 5px 5px;background:linear-gradient(180deg,#334862,#142239);display:grid;place-items:center;box-shadow:0 6px 13px #0008}
+.tower-core{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#101b2d;border:1px solid currentColor;box-shadow:0 0 15px currentColor}
+.tower-name{font-size:9px;color:#a9bad1;white-space:nowrap}
+.tower-stage{font-size:8px;color:#7e96b4}
+.enemy{position:absolute;top:calc(47% - 15px);width:33px;height:33px;z-index:5;transform:translateX(-50%);transition:filter .12s}
+.enemy-body{width:100%;height:100%;border:1px solid #ff9aa8;border-radius:10px 10px 13px 13px;background:radial-gradient(circle at 35% 28%,#ffd4c6,#f26c83 36%,#652d52 100%);box-shadow:0 0 17px #f36a8b88;display:grid;place-items:center;font-size:15px}
+.enemy.frozen .enemy-body{filter:hue-rotate(145deg) brightness(1.4);box-shadow:0 0 20px #78efff}
+.enemy-bar{position:absolute;left:-8px;right:-8px;top:-8px;height:3px;background:#28354b;border-radius:9px;overflow:hidden}
+.enemy-bar i{display:block;height:100%;background:#ff7187;width:100%}
+.enemy-time{position:absolute;left:-8px;right:-8px;bottom:-7px;height:2px;background:#263a50}
+.enemy-time i{display:block;height:100%;background:#6de4e9;width:100%}
+.shot{position:absolute;width:6px;height:6px;border-radius:50%;z-index:6;pointer-events:none;box-shadow:0 0 12px 4px currentColor;animation:shot .22s ease-out forwards}
+@keyframes shot{from{opacity:1;transform:scale(1)}to{opacity:.15;transform:scale(.2)}}
+.arena-caption{position:absolute;left:16px;bottom:13px;color:#627d9f;font-size:9px;letter-spacing:.12em;z-index:2}
+.wave-toast{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.18em;color:#a8c5df;background:#0b1629bd;padding:7px 12px;border:1px solid #36506a;border-radius:999px;z-index:7;white-space:nowrap}
+.loadout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0 14px 15px}
+.pulsar-card{min-width:0;background:#0c1628;border:1px solid #263b58;border-radius:13px;padding:11px 8px;text-align:center;position:relative;overflow:hidden}
+.pulsar-card:after{content:"";position:absolute;inset:auto 12% 0;height:2px;background:var(--glow);box-shadow:0 0 14px var(--glow)}
+.sigil{width:38px;height:38px;margin:0 auto 7px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--glow);color:var(--glow);background:radial-gradient(circle,#203952,var(--orb));font-size:20px;box-shadow:0 0 20px color-mix(in srgb,var(--glow) 24%,transparent)}
+.pulsar-card strong{display:block;font-size:10px;white-space:nowrap}
+.pulsar-card small{display:block;color:#8399b8;font-size:9px;margin-top:4px}
+.basic{--glow:#72e4ed;--orb:#123c4b}.accel{--glow:#ffc76e;--orb:#4a3216}.reverse{--glow:#bca3ff;--orb:#2c2450}.freeze{--glow:#88caff;--orb:#193c5c}.collapse{--glow:#ff8294;--orb:#4a2034}
+.controls{display:flex;gap:9px;flex-wrap:wrap;padding:0 14px 15px;align-items:center}
+.btn{border:1px solid #3a5875;background:#162640;border-radius:11px;padding:10px 15px;font-size:12px;font-weight:800;transition:.15s}
+.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(100deg,#1b7684,#24516e);border-color:#55cbd6;color:white;box-shadow:0 5px 18px #2e9da933}
+.btn.subtle{background:#101a2d;color:#a9bed8}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hint{font-size:10px;color:#7f94b2;margin-left:auto}
+.side{padding:16px}
+.side h3{font-size:12px;margin:0 0 13px;letter-spacing:.12em;color:#a9c0dc}
+.meter{margin:12px 0}
+.meter-row{display:flex;justify-content:space-between;color:#95a9c4;font-size:10px;margin-bottom:6px}
+.meter-row b{color:#e9f3ff;font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:8px;background:#24344b;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .2s}
+.hp-fill{background:linear-gradient(90deg,#ff7187,#ffad88)}
+.progress-fill{background:linear-gradient(90deg,#62dbe8,#8edaff)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.stat{border:1px solid #253b57;background:#0b1527;border-radius:11px;padding:10px}
+.stat span{display:block;color:#8299b8;font-size:9px;margin-bottom:5px}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums}
+.log{border-top:1px solid #253652;margin-top:14px;padding-top:12px}
+.log-list{display:flex;flex-direction:column;gap:8px;max-height:170px;overflow:auto}
+.log-item{font-size:10px;line-height:1.45;color:#9db0ca;padding-left:10px;border-left:2px solid #42617f}
+.log-item.good{border-color:#6bdcae}.log-item.warn{border-color:#ffbf6b}.log-item.bad{border-color:#ff7187}
+.screen{display:none}.screen.active{display:block}
+.research-wrap{padding:0 16px 18px}
+.research-intro{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:#9ab0ca;font-size:11px;padding:2px 2px 14px}
+.tree-scroll{overflow:auto;border:1px solid #263a57;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#192b48,#0b1426 70%);min-height:650px}
+.tree{position:relative;width:900px;height:640px;margin:0 auto}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.edge{stroke:#496680;stroke-width:2;opacity:.7;fill:none}
+.edge.lit{stroke:#66dce6;stroke-width:2.5;filter:drop-shadow(0 0 4px #66dce688)}
+.node{position:absolute;width:120px;min-height:68px;transform:translate(-50%,-50%);border:1px solid #344b68;border-radius:13px;background:#111e32;color:#cad8e9;padding:8px 7px;text-align:center;box-shadow:0 7px 20px #0005;z-index:2}
+.node .node-icon{width:23px;height:23px;border:1px solid #54738e;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;color:#a5e9ee;font-size:12px}
+.node b{display:block;font-size:10px}.node small{display:block;color:#8197b4;font-size:8px;margin-top:3px}
+.node.unlocked{border-color:#56b6c3;box-shadow:0 0 17px #4bc6d51a}
+.node.available{border-color:#d5ad61;box-shadow:0 0 18px #e2b85b2e}
+.node.maxed{border-color:#7ed8ac;background:#102a2a}
+.node:disabled{cursor:not-allowed;opacity:.65}
+.node.root{background:linear-gradient(145deg,#24445a,#15223b);border-color:#75dfe7}
+.node .level{position:absolute;right:6px;top:5px;font-size:8px;color:#d7e9f2}
+.research-detail{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 15px;border:1px solid #2c415f;border-radius:12px;margin-top:12px;background:#0c1729}
+.research-detail div{min-width:0}.research-detail b{font-size:12px}.research-detail p{font-size:10px;color:#8fa4c1;margin:4px 0 0}
+.research-detail .btn{white-space:nowrap}
+.record-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 16px 18px}
+.record-card{background:#0b1527;border:1px solid #263a56;border-radius:13px;padding:15px}
+.record-card span{font-size:10px;color:#8ba2c0}.record-card b{display:block;font-size:23px;margin-top:7px}
+#gameOver{position:absolute;inset:0;z-index:20;background:#060b16eF;display:none;align-items:center;justify-content:center;text-align:center;padding:20px}
+#gameOver.show{display:flex}
+.gameover-box h2{font-size:30px;letter-spacing:.12em;margin:0 0 8px}
+.gameover-box p{color:#a3b5ce;font-size:12px;margin:0 0 18px}
+.footer-note{color:#5f7595;font-size:9px;text-align:center;margin-top:18px;letter-spacing:.06em}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,1fr);gap:0 18px}.side h3{grid-column:1/-1}.log{grid-column:1/-1}.log-list{max-height:110px}}
+@media(max-width:620px){.app{padding:14px 10px 28px}.brand h1{font-size:20px}.topbar{align-items:flex-start}.top-actions{width:100%}.nav{width:100%;justify-content:space-around}.nav button{flex:1;padding:9px 6px}.resource{flex:1;justify-content:center}.layout{gap:10px}#arena{height:330px;margin:0 8px 10px}.tower-row{left:0;right:5%;bottom:17px}.tower{width:19%}.tower-base{width:40px}.tower-name{font-size:8px}.loadout{gap:5px;padding:0 8px 12px}.pulsar-card{padding:8px 3px}.pulsar-card strong{font-size:8px}.pulsar-card small{font-size:8px}.sigil{width:32px;height:32px;font-size:17px}.controls{padding:0 8px 12px}.hint{width:100%;margin:0}.side{padding:13px;grid-template-columns:1fr 1fr}.stat-grid{gap:6px}.stat{padding:8px}.record-grid{grid-template-columns:1fr}.research-wrap{padding:0 8px 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">⌁</div><div><h1>TIMEFALL</h1><p>WHEN TIME COLLAPSES</p></div></div>
+  <div class="top-actions">
+    <div class="resource">✧ 시간 파편 <b id="shards">80</b></div>
+    <div class="resource">⌬ 연구 데이터 <b id="researchPoints">60</b></div>
+    <div class="resource">◉ 잔여물 <b id="residueTop">0</b></div>
+    <div class="nav"><button class="active" data-screen="battle">전투</button><button data-screen="research">연구 트리</button><button data-screen="records">기록</button></div>
+  </div>
+</header>
+
+<div class="screen active" id="battleScreen">
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><div><div class="eyebrow">Temporal defense system</div><div class="panel-title">시간 방어 구역</div></div><span class="pill" id="phaseLabel">대기 중</span></div>
+      <div id="arena">
+        <div class="aurora"></div><div class="track"></div><div class="track-label">TIME CORRIDOR / ENTRY → CORE</div>
+        <div class="wave-toast" id="waveToast">WAVE 01 · 준비 완료</div>
+        <div class="core"><div class="core-orb"></div><span>TIME CORE</span></div>
+        <div id="enemyLayer"></div><div id="shotLayer"></div>
+        <div class="tower-row">
+          <div class="tower" data-type="basic"><div class="tower-base"><div class="tower-core basic">◉</div></div><div class="tower-name">기본</div><div class="tower-stage">STAGE 1</div></div>
+          <div class="tower" data-type="accel"><div class="tower-base"><div class="tower-core accel">ϟ</div></div><div class="tower-name">가속</div><div class="tower-stage">STAGE 1</div></div>
+          <div class="tower" data-type="reverse"><div class="tower-base"><div class="tower-core reverse">↶</div></div><div class="tower-name">역행</div><div class="tower-stage">STAGE 1</div></div>
+          <div class="tower" data-type="freeze"><div class="tower-base"><div class="tower-core freeze">❄</div></div><div class="tower-name">정지</div><div class="tower-stage">STAGE 1</div></div>
+          <div class="tower" data-type="collapse"><div class="tower-base"><div class="tower-core collapse">✹</div></div><div class="tower-name">붕괴</div><div class="tower-stage">STAGE 1</div></div>
+        </div>
+        <div class="arena-caption">PULSAR ARRAY // AUTOMATIC TARGETING</div>
+        <div id="gameOver"><div class="gameover-box"><h2>TIME COLLAPSED</h2><p>시간 코어가 파괴됐어.</p><button class="btn primary" id="restartBtn">다시 시작</button></div></div>
+      </div>
+      <div class="loadout">
+        <div class="pulsar-card basic"><div class="sigil">◉</div><strong>기본 펄서</strong><small>시간 감소 · 균형형</small></div>
+        <div class="pulsar-card accel"><div class="sigil">ϟ</div><strong>가속 펄서</strong><small>시간 흐름 가속</small></div>
+        <div class="pulsar-card reverse"><div class="sigil">↶</div><strong>역행 펄서</strong><small>시간 역행 · 후퇴</small></div>
+        <div class="pulsar-card freeze"><div class="sigil">❄</div><strong>정지 펄서</strong><small>이동만 정지</small></div>
+        <div class="pulsar-card collapse"><div class="sigil">✹</div><strong>붕괴 펄서</strong><small>HP 피해 · 보상 1.5배</small></div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="startWave">웨이브 시작</button>
+        <button class="btn subtle" id="pauseBtn" disabled>일시 정지</button>
+        <button class="btn subtle" id="speedBtn">배속 ×1</button>
+        <span class="hint">펄서는 자동으로 적을 조준하고 발사해.</span>
+      </div>
+    </section>
+
+    <aside class="panel side">
+      <h3>TIME CORE STATUS</h3>
+      <div class="meter"><div class="meter-row"><span>코어 내구도</span><b id="hpText">250 / 250</b></div><div class="bar"><i class="hp-fill" id="hpBar" style="width:100%"></i></div></div>
+      <div class="meter"><div class="meter-row"><span>웨이브 진행</span><b id="waveText">0</b></div><div class="bar"><i class="progress-fill" id="waveBar" style="width:0%"></i></div></div>
+      <div class="stat-grid">
+        <div class="stat"><span>현재 웨이브</span><b id="waveStat">0</b></div>
+        <div class="stat"><span>처치한 적</span><b id="kills">0</b></div>
+        <div class="stat"><span>적 레벨</span><b id="enemyLevel">1</b></div>
+        <div class="stat"><span>필요 타격 수</span><b id="requiredHits">14</b></div>
+      </div>
+      <div class="meter"><div class="meter-row"><span>이번 웨이브 남은 적</span><b id="remaining">0</b></div><div class="bar"><i class="progress-fill" id="enemyBar" style="width:0%"></i></div></div>
+      <div class="log"><h3>전투 로그</h3><div class="log-list" id="logList"><div class="log-item good">5종 펄서가 모두 준비됐어.</div><div class="log-item">웨이브 시작을 눌러 방어를 시작해.</div></div></div>
+    </aside>
+  </div>
+</div>
+
+<div class="screen" id="researchScreen">
+  <section class="panel">
+    <div class="panel-head"><div><div class="eyebrow">Unified research network</div><div class="panel-title">통합 연구 트리</div></div><span class="pill">ONE TREE · FIXED NODES</span></div>
+    <div class="research-wrap">
+      <div class="research-intro"><span>하나의 연구 트리에서 연결된 노드를 따라 해금해.</span><span>각 연구 최대 10단계</span></div>
+      <div class="tree-scroll"><div class="tree" id="tree">
+        <svg viewBox="0 0 900 640" aria-hidden="true">
+          <path class="edge" data-edge="core-attack" d="M450 76 L245 145"/><path class="edge" data-edge="core-time" d="M450 76 L450 145"/><path class="edge" data-edge="core-economy" d="M450 76 L655 145"/>
+          <path class="edge" data-edge="attack-damage" d="M245 145 L105 280"/><path class="edge" data-edge="attack-speed" d="M245 145 L245 280"/><path class="edge" data-edge="attack-pierce" d="M245 145 L385 280"/>
+          <path class="edge" data-edge="time-basic" d="M450 145 L105 430"/><path class="edge" data-edge="time-accel" d="M450 145 L275 430"/><path class="edge" data-edge="time-reverse" d="M450 145 L450 430"/><path class="edge" data-edge="time-freeze" d="M450 145 L625 430"/><path class="edge" data-edge="time-collapse" d="M450 145 L795 430"/>
+          <path class="edge" data-edge="economy-loot" d="M655 145 L655 280"/><path class="edge" data-edge="loot-residue" d="M655 280 L655 430"/>
+          <path class="edge" data-edge="damage-pierce" d="M105 280 L385 280"/>
+        </svg>
+        <button class="node root unlocked" data-node="core" style="left:50%;top:11%" disabled><span class="level">CORE</span><div class="node-icon">⌬</div><b>시간 연구 핵</b><small>시작 노드</small></button>
+        <button class="node" data-node="attack" style="left:27.2%;top:23%"><span class="level"></span><div class="node-icon">✦</div><b>공격 연구</b><small>공격 계열 개방</small></button>
+        <button class="node" data-node="time" style="left:50%;top:23%"><span class="level"></span><div class="node-icon">⌁</div><b>시간 연구</b><small>시간 계열 개방</small></button>
+        <button class="node" data-node="economy" style="left:72.8%;top:23%"><span class="level"></span><div class="node-icon">◇</div><b>자원 연구</b><small>경제 계열 개방</small></button>
+        <button class="node" data-node="damage" style="left:11.7%;top:44%"><span class="level"></span><div class="node-icon">✹</div><b>화력 증폭</b><small>직접 피해 +</small></button>
+        <button class="node" data-node="speed" style="left:27.2%;top:44%"><span class="level"></span><div class="node-icon">ϟ</div><b>연사 개선</b><small>발사 간격 -0.005초</small></button>
+        <button class="node" data-node="pierce" style="left:42.8%;top:44%"><span class="level"></span><div class="node-icon">➤</div><b>관통 연구</b><small>추가 피해 강화</small></button>
+        <button class="node" data-node="loot" style="left:72.8%;top:44%"><span class="level"></span><div class="node-icon">✧</div><b>전리품 탐색</b><small>보상 증가</small></button>
+        <button class="node" data-node="basic" style="left:11.7%;top:68%"><span class="level"></span><div class="node-icon">◉</div><b>기본 펄서</b><small>시간 감소량 강화</small></button>
+        <button class="node" data-node="accel" style="left:30.6%;top:68%"><span class="level"></span><div class="node-icon">ϟ</div><b>가속 펄서</b><small>시간 흐름 가속</small></button>
+        <button class="node" data-node="reverse" style="left:50%;top:68%"><span class="level"></span><div class="node-icon">↶</div><b>역행 펄서</b><small>후퇴 거리 강화</small></button>
+        <button class="node" data-node="freeze" style="left:69.4%;top:68%"><span class="level"></span><div class="node-icon">❄</div><b>정지 펄서</b><small>정지 시간 강화</small></button>
+        <button class="node" data-node="collapse" style="left:88.3%;top:68%"><span class="level"></span><div class="node-icon">✹</div><b>붕괴 펄서</b><small>HP 피해 강화</small></button>
+        <button class="node" data-node="residue" style="left:72.8%;top:88%"><span class="level"></span><div class="node-icon">◌</div><b>잔여물 분석</b><small>잔여물 피해 감소</small></button>
+      </div></div>
+      <div class="research-detail"><div><b id="researchTitle">연구 노드를 선택해 줘</b><p id="researchDesc">연결된 노드를 선택해 연구를 해금할 수 있어.</p></div><button class="btn primary" id="buyResearch" disabled>연구 해금</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="screen" id="recordsScreen">
+  <section class="panel"><div class="panel-head"><div><div class="eyebrow">Run statistics</div><div class="panel-title">시간 방어 기록</div></div><span class="pill">LOCAL SAVE</span></div>
+    <div class="record-grid">
+      <div class="record-card"><span>최고 도달 웨이브</span><b id="recordWave">0</b></div>
+      <div class="record-card"><span>총 처치 수</span><b id="recordKills">0</b></div>
+      <div class="record-card"><span>총 연구 단계</span><b id="recordResearch">0</b></div>
+    </div>
+  </section>
+</div>
+<div class="footer-note">TIMEFALL PROTOTYPE 0.1 · ALL FIVE PULSARS UNLOCKED · PROGRESS SAVED ON THIS DEVICE</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const types = {
+  basic:{name:"기본 펄서",icon:"◉",interval:1.0,damage:8,color:"#72e4ed"},
+  accel:{name:"가속 펄서",icon:"ϟ",interval:1.2,damage:5,color:"#ffc76e"},
+  reverse:{name:"역행 펄서",icon:"↶",interval:1.5,damage:6,color:"#bca3ff"},
+  freeze:{name:"정지 펄서",icon:"❄",interval:1.4,damage:4,color:"#88caff"},
+  collapse:{name:"붕괴 펄서",icon:"✹",interval:1.1,damage:20,color:"#ff8294"}
+};
+const research = {
+  core:{name:"시간 연구 핵",desc:"모든 연구가 뻗어나가는 중심 노드.",parent:null,max:1,cost:0,level:1},
+  attack:{name:"공격 연구",desc:"전투 화력 계열 연구를 개방해.",parent:"core",max:1,cost:20,level:0},
+  time:{name:"시간 연구",desc:"시간 조작 펄서 계열 연구를 개방해.",parent:"core",max:1,cost:20,level:0},
+  economy:{name:"자원 연구",desc:"보상과 잔여물 계열 연구를 개방해.",parent:"core",max:1,cost:20,level:0},
+  damage:{name:"화력 증폭",desc:"모든 펄서의 직접 HP 피해가 단계마다 5% 증가해.",parent:"attack",max:10,cost:25,level:0},
+  speed:{name:"연사 개선",desc:"모든 펄서의 발사 간격이 단계마다 0.005초 감소해.",parent:"attack",max:10,cost:25,level:0},
+  pierce:{name:"관통 연구",desc:"모든 펄서의 직접 피해가 단계마다 1 추가돼.",parent:"attack",max:10,cost:35,level:0},
+  basic:{name:"기본 펄서",desc:"기본 펄서의 시간 감소량이 단계마다 2 증가해.",parent:"time",max:10,cost:25,level:0},
+  accel:{name:"가속 펄서",desc:"가속 펄서의 시간 흐름 배율이 단계마다 0.05배 증가해.",parent:"time",max:10,cost:25,level:0},
+  reverse:{name:"역행 펄서",desc:"역행 펄서의 후퇴 거리가 단계마다 6 증가해.",parent:"time",max:10,cost:25,level:0},
+  freeze:{name:"정지 펄서",desc:"정지 펄서의 이동 정지 시간이 단계마다 0.1초 증가해. 적의 시간은 계속 흘러.",parent:"time",max:10,cost:25,level:0},
+  collapse:{name:"붕괴 펄서",desc:"붕괴 펄서의 HP 피해가 단계마다 2 증가해. 붕괴 펄서 처치 보상은 1.5배야.",parent:"time",max:10,cost:30,level:0},
+  loot:{name:"전리품 탐색",desc:"적 처치 보상이 단계마다 5% 증가해.",parent:"economy",max:10,cost:30,level:0},
+  residue:{name:"잔여물 분석",desc:"5웨이브마다 발생하는 잔여물 피해가 단계마다 3% 감소해.",parent:"loot",max:10,cost:35,level:0}
+};
+let selectedNode=null, enemies=[], shots=[], wave=0, waveActive=false, paused=false, spawnLeft=0, spawnClock=0, hp=250, shards=80, rp=60, residue=0, enemyLevel=1, kills=0, recordWave=0, totalKills=0, speed=1, tickClock=0, gameEnded=false, selectedResearch=null;
+let towers={basic:0,accel:0,reverse:0,freeze:0,collapse:0};
+const towerStage=1;
+let towerIntervals={basic:0,accel:0,reverse:0,freeze:0,collapse:0};
+let toastTimer=0;
+let saveTimer=0;
+const saved = (()=>{try{return JSON.parse(localStorage.getItem("timefall-save")||"{}")}catch(e){return {}}})();
+if(saved.shards!=null) shards=saved.shards;
+if(saved.rp!=null) rp=saved.rp;
+if(saved.research){Object.keys(saved.research).forEach(k=>{if(research[k])research[k].level=Math.min(research[k].max,saved.research[k])})}
+if(saved.recordWave)recordWave=saved.recordWave;
+if(saved.totalKills)totalKills=saved.totalKills;
+function persist(){
+  try{localStorage.setItem("timefall-save",JSON.stringify({shards:shards,rp:rp,research:Object.fromEntries(Object.keys(research).map(k=>[k,research[k].level])),recordWave:recordWave,totalKills:totalKills}))}catch(e){}
+}
+function log(message,type){
+  const el=document.createElement("div");el.className="log-item "+(type||"");el.textContent=message;
+  $("logList").prepend(el);while($("logList").children.length>12)$("logList").lastChild.remove();
+}
+function notify(message){
+  $("waveToast").textContent=message;$("waveToast").style.borderColor="#70dce6";
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$("waveToast").textContent="WAVE "+String(wave).padStart(2,"0")+" · "+(waveActive?"IN PROGRESS":"READY")},1700);
+}
+function requiredHits(w){return Math.ceil((w*w)/5+13)}
+function researchLevel(id){return research[id]?research[id].level:0}
+function updateStats(){
+  $("shards").textContent=Math.floor(shards);$("researchPoints").textContent=Math.floor(rp);$("residueTop").textContent=residue;
+  $("hpText").textContent=Math.max(0,hp)+" / 250";$("hpBar").style.width=Math.max(0,hp/250*100)+"%";
+  $("waveText").textContent=waveActive?(spawnLeft+enemies.length)+" 남음":"대기";$("waveStat").textContent=wave;
+  $("kills").textContent=kills;$("enemyLevel").textContent=enemyLevel;$("requiredHits").textContent=requiredHits(Math.max(1,wave+1));
+  $("remaining").textContent=spawnLeft+enemies.length;
+  const total=5+wave*2;$("enemyBar").style.width=total?Math.max(0,(total-spawnLeft-enemies.length)/total*100)+"%":"0%";
+  $("recordWave").textContent=recordWave;$("recordKills").textContent=totalKills;
+  $("recordResearch").textContent=Object.keys(research).reduce((s,k)=>s+research[k].level,0)-1;
+  $("phaseLabel").textContent=gameEnded?"CORE LOST":waveActive?(paused?"PAUSED":"DEFENDING"):"READY";
+}
+function makeEnemy(){
+  const e={id:Date.now()+Math.random(),x:2,hp:65+wave*17+enemyLevel*8,maxHp:65+wave*17+enemyLevel*8,time:100+wave*8,baseTime:100+wave*8,hits:0,need:requiredHits(wave),flow:1,flowUntil:0,freezeUntil:0,lastHit:null,el:null};
+  const el=document.createElement("div");el.className="enemy";
+  el.innerHTML='<div class="enemy-bar"><i></i></div><div class="enemy-body">⌁</div><div class="enemy-time"><i></i></div>';
+  $("enemyLayer").appendChild(el);e.el=el;enemies.push(e);
+}
+function removeEnemy(e,reason){
+  const idx=enemies.indexOf(e);if(idx<0)return;
+  enemies.splice(idx,1);if(e.el)e.el.remove();
+  if(e.hits<e.need){residue++;log("잔여물 +1 · 필요한 타격 "+e.need+" / 실제 "+e.hits,"warn")}
+  if(reason==="escaped"){hp-=10+enemyLevel*2;log("적이 코어에 도달했어. 코어 피해 "+(10+enemyLevel*2),"bad")}
+  else{
+    kills++;totalKills++;
+    let reward=10*(1+researchLevel("loot")*.05);
+    if(e.lastHit==="collapse")reward*=1.5;
+    shards+=reward;rp+=Math.max(2,Math.round(3+wave*.45));
+    log((types[e.lastHit||"basic"].name)+" 처치 · 보상 +"+Math.floor(reward)+" 파편","good");
+  }
+  if(hp<=0)endGame();
+  updateStats();
+}
+function fire(type,e){
+  const r=researchLevel(type), base=types[type], stage=towerStage;
+  let damage=base.damage;
+  damage*=Math.max(.25,1-(stage-1)*.06);
+  damage*=1+researchLevel("damage")*.05;
+  damage+=researchLevel("pierce");
+  if(type==="collapse")damage+=r*2;
+  e.hp-=damage;e.hits++;e.lastHit=type;
+  if(type==="basic")e.time-=4+r*2;
+  if(type==="accel"){e.flow=1.2+r*.05;e.flowUntil=performance.now()+2400}
+  if(type==="reverse"){e.x=Math.max(1,e.x-(25+r*6));e.time+=2}
+  if(type==="freeze")e.freezeUntil=performance.now()+(500+r*100);
+  const arena=$("arena"), towerEl=document.querySelector('.tower[data-type="'+type+'"]');
+  const a=arena.getBoundingClientRect(),t=towerEl.getBoundingClientRect(),x=e.el.getBoundingClientRect();
+  const sx=t.left+t.width/2-a.left,sy=t.top+t.height/2-a.top,ex=x.left+x.width/2-a.left,ey=x.top+x.height/2-a.top;
+  const bullet=document.createElement("i");bullet.className="shot";bullet.style.left=ex+"px";bullet.style.top=ey+"px";bullet.style.color=base.color;$("shotLayer").appendChild(bullet);setTimeout(()=>bullet.remove(),260);
+  if(e.hp<=0)removeEnemy(e,"killed");
+}
+function updateEnemyVisual(e){
+  e.el.style.left=e.x+"%";e.el.classList.toggle("frozen",performance.now()<e.freezeUntil);
+  e.el.querySelector(".enemy-bar i").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
+  e.el.querySelector(".enemy-time i").style.width=Math.max(0,e.time/e.baseTime*100)+"%";
+  e.el.querySelector(".enemy-body").textContent=e.hits>=e.need?"✦":"⌁";
+}
+function beginWave(){
+  if(waveActive||gameEnded)return;
+  wave++;waveActive=true;paused=false;spawnLeft=5+wave*2;spawnClock=0;
+  $("startWave").disabled=true;$("pauseBtn").disabled=false;$("pauseBtn").textContent="일시 정지";
+  log("웨이브 "+wave+" 시작 · 적 "+spawnLeft+"기","good");notify("WAVE "+String(wave).padStart(2,"0")+" · INCOMING");
+  recordWave=Math.max(recordWave,wave);updateStats();
+}
+function finishWave(){
+  waveActive=false;paused=false;$("startWave").disabled=false;$("pauseBtn").disabled=true;
+  $("phaseLabel").textContent="CLEAR";log("웨이브 "+wave+" 방어 성공","good");notify("WAVE "+wave+" · CLEARED");
+  if(wave%5===0){
+    if(residue>0){
+      const reduction=1-researchLevel("residue")*.03;
+      const damage=Math.max(1,Math.floor((residue*residue+5)*reduction));
+      hp-=damage;enemyLevel+=Math.max(1,Math.ceil(residue*1.5));
+      log("5웨이브 시간 붕괴! 잔여물 "+residue+"개 · 코어 피해 "+damage+" · 적 레벨 상승","bad");
+      notify("TIMEFALL EVENT · CORE -"+damage);residue=0;
+      if(hp<=0)endGame();
+    }else{log("5웨이브 안정화 · 잔여물이 없어 피해 없음","good")}
+  }
+  persist();updateStats();
+}
+function endGame(){
+  gameEnded=true;waveActive=false;paused=true;$("gameOver").classList.add("show");$("startWave").disabled=true;$("pauseBtn").disabled=true;
+  log("TIME CORE 붕괴 · 방어 종료","bad");persist();updateStats();
+}
+function restart(){
+  enemies.forEach(e=>e.el.remove());enemies=[];shots=[];wave=0;hp=250;residue=0;enemyLevel=1;kills=0;waveActive=false;paused=false;gameEnded=false;spawnLeft=0;speed=1;
+  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
+  log("5종 펄서가 모두 준비됐어.","good");log("웨이브 시작을 눌러 방어를 시작해.");updateStats();
+}
+function tick(dt){
+  if(!waveActive||paused||gameEnded)return;
+  const now=performance.now();
+  if(spawnLeft>0){spawnClock+=dt;if(spawnClock>=Math.max(.65,1.6-wave*.035)){spawnClock=0;spawnLeft--;makeEnemy()}}
+  Object.keys(types).forEach(type=>{
+    towerIntervals[type]-=dt;
+    const base=types[type],int=Math.max(.25,base.interval-researchLevel("speed")*.005);
+    if(towerIntervals[type]<=0&&enemies.length){
+      const target=enemies.slice().sort((a,b)=>b.x-a.x)[0];
+      fire(type,target);towerIntervals[type]=int;
+    }
+  });
+  enemies.slice().forEach(e=>{
+    const frozen=now<e.freezeUntil;
+    const flow=now<e.flowUntil?e.flow:1;
+    e.time-=dt*4*flow;
+    if(!frozen)e.x+=dt*(2.7+wave*.055);
+    if(e.time<=0){removeEnemy(e,"killed");return}
+    if(e.x>=94){removeEnemy(e,"escaped");return}
+    updateEnemyVisual(e);
+  });
+  if(spawnLeft===0&&enemies.length===0)finishWave();
+  updateStats();
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.08,(now-last)/1000)*speed;last=now;
+  tick(dt);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$("startWave").addEventListener("click",beginWave);
+$("pauseBtn").addEventListener("click",()=>{if(!waveActive)return;paused=!paused;$("pauseBtn").textContent=paused?"계속하기":"일시 정지";updateStats()});
+$("speedBtn").addEventListener("click",()=>{speed=speed===1?2:1;$("speedBtn").textContent="배속 ×"+speed});
+$("restartBtn").addEventListener("click",restart);
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b===btn));
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(btn.dataset.screen+"Screen").classList.add("active");
+  if(btn.dataset.screen==="research")renderTree();
+  updateStats();
+}));
+const nodeButtons=Array.from(document.querySelectorAll(".node[data-node]"));
+function available(id){const r=research[id];return !!r&&(!r.parent||research[r.parent].level>0)}
+function renderTree(){
+  nodeButtons.forEach(btn=>{
+    const id=btn.dataset.node,r=research[id];if(!r)return;
+    btn.classList.toggle("unlocked",r.level>0);btn.classList.toggle("available",r.level===0&&available(id));btn.classList.toggle("maxed",r.level>=r.max);
+    btn.disabled=!available(id)||r.level>=r.max;
+    const level=btn.querySelector(".level");if(level)level.textContent=r.level>0?(r.level+"/"+r.max):"";
+    btn.querySelector("small").textContent=r.level>=r.max?"MAX":r.level>0?("LEVEL "+r.level):r.parent&&research[r.parent].level===0?"LOCKED":r.cost+" RP";
+  });
+  document.querySelectorAll(".edge").forEach(edge=>{
+    const ids=edge.dataset.edge.split("-");edge.classList.toggle("lit",ids.every(id=>research[id]&&research[id].level>0));
+  });
+  $("researchPoints").textContent=Math.floor(rp);
+  if(selectedResearch)selectResearch(selectedResearch);
+}
+function selectResearch(id){
+  selectedResearch=id;const r=research[id];if(!r)return;
+  $("researchTitle").textContent=r.name+" · "+r.level+"/"+r.max;
+  $("researchDesc").textContent=r.desc+(r.level>=r.max?" (최대 단계)":" · 다음 비용 "+(r.cost+r.level*18)+" RP");
+  $("buyResearch").disabled=!available(id)||r.level>=r.max||rp<(r.cost+r.level*18)||id==="core";
+  $("buyResearch").textContent=r.level>=r.max?"최대 단계":(available(id)?"연구 해금 · "+(r.cost+r.level*18)+" RP":"선행 연구 필요");
+  nodeButtons.forEach(b=>b.style.filter=b.dataset.node===id?"brightness(1.25)":"");
+}
+nodeButtons.forEach(btn=>btn.addEventListener("click",()=>selectResearch(btn.dataset.node)));
+$("buyResearch").addEventListener("click",()=>{
+  const r=research[selectedResearch];if(!r||!available(selectedResearch)||r.level>=r.max)return;
+  const cost=r.cost+r.level*18;if(rp<cost)return;
+  rp-=cost;r.level++;log("연구 해금 · "+r.name+" "+r.level+"단계","good");persist();renderTree();updateStats();selectResearch(selectedResearch);
+});
+$("tree").addEventListener("click",e=>{if(e.target.closest(".node"))return});
+function refreshResearch(){
+  if($("researchScreen").classList.contains("active"))renderTree();
+}
+setInterval(()=>{saveTimer++;if(saveTimer%5===0)persist();refreshResearch()},1000);
+updateStats();renderTree();persist();
+})();
+</script>
+</body>
+</html>
