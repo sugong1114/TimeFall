@@ -426,6 +426,13 @@ body.is-battle .top-actions .resource:first-of-type{display:flex}
 .coming-panel p{max-width:380px;margin:7px auto 0;color:#849bb8;font-size:9px;line-height:1.6}
 .coming-panel.compact{margin-top:12px;padding:12px}
 .collection-list{display:flex;flex-direction:column;gap:7px}
+.deck-build-status{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid #34516c;border-radius:10px;background:#0b1729}
+.deck-build-status b{font-size:12px;color:#9cecf0}.deck-build-status span{font-size:9px;color:#8da5c2}
+.deck-choice{width:100%;text-align:left;color:inherit;cursor:pointer}
+.deck-choice.chosen{border-color:#70d9c0;box-shadow:inset 0 0 0 1px #70d9c044}
+.deck-choice:disabled{opacity:.42;cursor:not-allowed}
+.deck-choice>span{color:#91a6c0}
+.deck-choice.chosen>span{color:#9ce6c2}
 .collection-item{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid color-mix(in srgb,var(--glow) 36%,#263b58);border-radius:11px;background:#0d192b}
 .collection-item>i{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--glow);border-radius:50%;color:var(--glow);font-style:normal;font-size:18px;background:radial-gradient(circle,#253e58,var(--orb))}
 .collection-item>div{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
@@ -510,14 +517,8 @@ body.is-battle .battle-layout{height:100%}
       <div class="lobby-tagline">WHEN TIME COLLAPSES</div>
       <p class="lobby-description">펄서를 소환하고, 시간을 조작해 코어를 지켜라.</p>
       <div class="deck-preview">
-        <div class="section-heading"><div><small>MY LOADOUT</small><b>장착 덱</b></div><span>5 / 5</span></div>
-        <div class="lobby-pulsar-row">
-          <div class="lobby-pulsar basic"><i>◉</i><b>기본</b></div>
-          <div class="lobby-pulsar accel"><i>ϟ</i><b>가속</b></div>
-          <div class="lobby-pulsar reverse"><i>↶</i><b>역행</b></div>
-          <div class="lobby-pulsar freeze"><i>❄</i><b>정지</b></div>
-          <div class="lobby-pulsar collapse"><i>✹</i><b>붕괴</b></div>
-        </div>
+        <div class="section-heading"><div><small>MY LOADOUT</small><b>장착 덱</b></div><span id="lobbyDeckCount">4 / 4</span></div>
+        <div class="lobby-pulsar-row" id="lobbyPulsarRow"></div>
         <div class="support-preview">
           <div class="support-avatar">♙</div>
           <div><small>SUPPORT CHARACTER</small><b>지원 캐릭터 슬롯</b><span>지원 캐릭터 기능은 추후 연결돼.</span></div>
@@ -553,15 +554,16 @@ body.is-battle .battle-layout{height:100%}
 
 <div class="screen" id="deckScreen">
   <section class="panel feature-screen">
-    <div class="feature-screen-head"><small>PULSAR COLLECTION</small><h2>덱 · 펄서 도감</h2><p>현재 전투 소환 풀에 등록된 펄서 5종이야. 다섯 종류 모두 처음부터 사용할 수 있어.</p></div>
-    <div class="collection-list">
-      <div class="collection-item basic"><i>◉</i><div><b>기본 펄서</b><small>시간 감소와 직접 피해를 함께 줘.</small></div><span>사용 가능</span></div>
-      <div class="collection-item accel"><i>ϟ</i><div><b>가속 펄서</b><small>적의 시간 흐름을 빠르게 해.</small></div><span>사용 가능</span></div>
-      <div class="collection-item reverse"><i>↶</i><div><b>역행 펄서</b><small>적의 진행을 되돌려. 적마다 한 번 발사해.</small></div><span>사용 가능</span></div>
-      <div class="collection-item freeze"><i>❄</i><div><b>정지 펄서</b><small>적의 이동만 멈추고 시간은 계속 흘러.</small></div><span>사용 가능</span></div>
-      <div class="collection-item collapse"><i>✹</i><div><b>붕괴 펄서</b><small>시간 조작 없이 HP 피해를 줘. 처치 보상은 1.5배야.</small></div><span>사용 가능</span></div>
+    <div class="feature-screen-head"><small>PULSAR LOADOUT</small><h2>덱 조합</h2><p>아래 5종 중 전투에 가져갈 펄서 4종을 선택해. 선택한 펄서만 전투 중 소환할 수 있어.</p></div>
+    <div class="deck-build-status"><b id="deckCount">4 / 4 선택</b><span id="deckHint">펄서 4종을 선택해야 저장돼.</span></div>
+    <div class="collection-list" id="deckChoices">
+      <button class="collection-item basic deck-choice" data-pulsar="basic" type="button"><i>◉</i><div><b>기본 펄서</b><small>시간 감소와 직접 피해를 함께 줘.</small></div><span>선택됨</span></button>
+      <button class="collection-item accel deck-choice" data-pulsar="accel" type="button"><i>ϟ</i><div><b>가속 펄서</b><small>적의 시간 흐름을 빠르게 해.</small></div><span>선택됨</span></button>
+      <button class="collection-item reverse deck-choice" data-pulsar="reverse" type="button"><i>↶</i><div><b>역행 펄서</b><small>적의 진행을 되돌려. 적마다 한 번 발사해.</small></div><span>선택됨</span></button>
+      <button class="collection-item freeze deck-choice" data-pulsar="freeze" type="button"><i>❄</i><div><b>정지 펄서</b><small>적의 이동만 멈추고 시간은 계속 흘러.</small></div><span>선택됨</span></button>
+      <button class="collection-item collapse deck-choice" data-pulsar="collapse" type="button"><i>✹</i><div><b>붕괴 펄서</b><small>시간 조작 없이 HP 피해를 줘. 처치 보상은 1.5배야.</small></div><span>선택됨</span></button>
     </div>
-    <div class="coming-panel compact"><b>지원 캐릭터</b><p>지원 캐릭터 수집과 장착 기능은 추후 추가할 예정이야.</p></div>
+    <div class="coming-panel compact"><b>합성은 전투 중 진행</b><p>전투 중에는 같은 종류·같은 단계의 펄서 2개를 드래그해 합성해.</p></div>
   </section>
 </div>
 
@@ -763,6 +765,8 @@ const MAX_SLOTS=PLACEMENT_CELLS.length; // 15 deployment cells on the 7 × 4 sol
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
 let enemies=[],units=[],dragState=null;
+const PULSAR_ORDER=["basic","accel","reverse","freeze","collapse"];
+let deck=["basic","accel","reverse","freeze"];
 let gameEnded=false,selectedResearch=null,speed=1;
 let toastTimer=0,last=performance.now(),saveClock=0;
 let authUser=null,authProfile=null,authMode="login";
@@ -772,9 +776,10 @@ if(saved.rp!=null)rp=saved.rp;
 if(saved.research)Object.keys(saved.research).forEach(k=>{if(research[k])research[k].level=Math.min(research[k].max,saved.research[k])});
 if(saved.recordWave)recordWave=saved.recordWave;
 if(saved.totalKills)totalKills=saved.totalKills;
+if(Array.isArray(saved.deck)&&saved.deck.length===4&&new Set(saved.deck).size===4&&saved.deck.every(k=>types[k]))deck=saved.deck.slice();
 
 function persist(){
- try{localStorage.setItem("timefall-save",JSON.stringify({shards:shards,rp:rp,research:Object.fromEntries(Object.keys(research).map(k=>[k,research[k].level])),recordWave:recordWave,totalKills:totalKills}))}catch(e){}
+ try{localStorage.setItem("timefall-save",JSON.stringify({shards:shards,rp:rp,research:Object.fromEntries(Object.keys(research).map(k=>[k,research[k].level])),recordWave:recordWave,totalKills:totalKills,deck:deck}))}catch(e){}
 }
 function rLevel(id){return research[id]?research[id].level:0}
 function requiredHits(w){return Math.ceil(w*w/5+13)}
@@ -957,13 +962,13 @@ function mergeUnits(sourceSlot,targetSlot){
  const source=unitAt(sourceSlot),target=unitAt(targetSlot);
  if(!source||!target)return;
  if(source.type!==target.type){
-  log("종류가 같은 펄서끼리만 합체할 수 있어.","warn");return;
+  log("종류가 같은 펄서끼리만 합성할 수 있어.","warn");return;
  }
  if(source.stage!==target.stage){
-  log("단계가 같은 펄서끼리만 합체할 수 있어.","warn");return;
+  log("단계가 같은 펄서끼리만 합성할 수 있어.","warn");return;
  }
  if(source.stage>=10){
-  log("최대 단계라 더 이상 합체할 수 없어.","warn");return;
+  log("최대 단계라 더 이상 합성할 수 없어.","warn");return;
  }
  const pool=Object.keys(types);
  const resultType=pool[Math.floor(Math.random()*pool.length)];
@@ -971,14 +976,14 @@ function mergeUnits(sourceSlot,targetSlot){
  units=units.filter(u=>u.slot!==sourceSlot&&u.slot!==targetSlot);
  units.push({id:Date.now()+Math.random(),type:resultType,stage:resultStage,slot:targetSlot,cd:.2});
  renderBoard();updateStats();
- log("합체 성공! "+types[resultType].name+" 펄서 · STAGE "+resultStage+" (무작위 변환)","good");
+ log("합성 성공! "+types[resultType].name+" 펄서 · STAGE "+resultStage+" (무작위 변환)","good");
 }
 function summon(){
  if(gameEnded)return;
  const free=emptySlots();if(energy<50||!free.length)return;
  energy-=50;
  const slot=free[Math.floor(Math.random()*free.length)];
- const pool=Object.keys(types),type=pool[Math.floor(Math.random()*pool.length)];
+ const pool=deck,type=pool[Math.floor(Math.random()*pool.length)];
  units.push({id:Date.now()+Math.random(),type:type,stage:1,slot:slot,cd:Math.random()*.35});
  renderBoard();updateStats();
  const p=slotCoords(slot);log(types[type].name+" 펄서 소환 · 배치 "+(p.r+1)+"행 "+(p.c+1)+"열","good");
@@ -1100,7 +1105,7 @@ function restart(){
  waveActive=false;paused=false;gameEnded=false;spawnLeft=0;spawnedThisWave=0;speed=1;
  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;
  $("summonBtn").disabled=false;$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
- log("솔로 모드 준비 완료.","good");log("15개 배치 공간에 펄서를 놓고 같은 종류·단계끼리 드래그해 합체해.");
+ log("솔로 모드 준비 완료.","good");log("15개 배치 공간에 덱의 펄서를 소환하고 같은 종류·단계 2개를 드래그해 합성해.");
  renderBoard();updateStats();
 }
 function tick(dt){
@@ -1129,6 +1134,26 @@ function tick(dt){
  updateStats();
 }
 function frame(now){const dt=Math.min(.08,(now-last)/1000)*speed;last=now;tick(dt);requestAnimationFrame(frame)}
+function renderDeck(){
+ const row=$("lobbyPulsarRow");if(row)row.innerHTML="";
+ deck.forEach(id=>{
+  const t=types[id];if(row){const el=document.createElement("div");el.className="lobby-pulsar "+t.cls;el.innerHTML="<i>"+t.icon+"</i><b>"+t.name+"</b>";row.appendChild(el)}
+ });
+ $("deckCount").textContent=deck.length+" / 4 선택";
+ $("lobbyDeckCount").textContent=deck.length+" / 4";
+ $("deckHint").textContent=deck.length===4?"전투에 출전할 4종이 저장돼 있어.":"현재 "+deck.length+"종 선택됨 · "+(4-deck.length)+"종 더 선택해.";
+ document.querySelectorAll(".deck-choice").forEach(btn=>{
+  const chosen=deck.includes(btn.dataset.pulsar);btn.classList.toggle("chosen",chosen);
+  btn.setAttribute("aria-pressed",String(chosen));btn.querySelector("span").textContent=chosen?"선택됨":"선택하기";
+  btn.disabled=!chosen&&deck.length>=4;
+ });
+}
+function toggleDeckPulsar(id){
+ if(!types[id])return;
+ if(deck.includes(id)){if(deck.length<=1){$("deckHint").textContent="최소 1종은 선택해야 해.";return}deck=deck.filter(x=>x!==id)}
+ else if(deck.length<4)deck.push(id);
+ renderDeck();persist();
+}
 function showScreen(name){
  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
  const target=$(name+"Screen");if(target)target.classList.add("active");
@@ -1144,7 +1169,8 @@ function closeMenu(){$("menuModal").classList.remove("open");$("menuModal").setA
 function openMenu(){$("menuModal").classList.add("open");$("menuModal").setAttribute("aria-hidden","false")}
 function closeNotice(){$("noticeModal").classList.remove("open");$("noticeModal").setAttribute("aria-hidden","true")}
 function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noticeModal").setAttribute("aria-hidden","false")}
-$("enterBattle").addEventListener("click",()=>showScreen("battle"));
+$("enterBattle").addEventListener("click",()=>{if(deck.length!==4){showScreen("deck");return}showScreen("battle")});
+document.querySelectorAll(".deck-choice").forEach(btn=>btn.addEventListener("click",()=>toggleDeckPulsar(btn.dataset.pulsar)));
 $("backLobby").addEventListener("click",()=>showScreen("lobby"));
 $("gameOverLobby").addEventListener("click",()=>showScreen("lobby"));
 document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener("click",()=>showScreen(btn.dataset.screen)));
@@ -1208,7 +1234,7 @@ setInterval(()=>{
  saveClock++;if(saveClock%5===0)persist();
  if($("researchScreen").classList.contains("active"))renderTree();
 },1000);
-renderBoard();updateStats();renderTree();refreshAuth();setAuthMode("login");persist();showScreen("lobby");
+renderDeck();renderBoard();updateStats();renderTree();refreshAuth();setAuthMode("login");persist();showScreen("lobby");
 requestAnimationFrame(frame);
 })();
 </script>
