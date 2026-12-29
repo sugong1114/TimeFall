@@ -243,7 +243,7 @@ body.is-battle .brand-mark{width:31px;height:31px;border-radius:9px;font-size:18
 body.is-battle .brand h1{font-size:17px}
 body.is-battle .brand p{display:none}
 body.is-battle .top-actions{gap:5px}
-body.is-battle .top-actions .resource:nth-child(n+2){display:none}
+body.is-battle .top-actions .resource:nth-of-type(n+2){display:none}
 body.is-battle .top-actions .resource{padding:5px 8px;font-size:9px}
 body.is-battle .nav button{padding:5px 8px;font-size:9px}
 body.is-battle #battleScreen.active{display:block;flex:1;min-height:0;overflow:hidden}
@@ -336,7 +336,7 @@ body.is-battle .footer-note{display:none}
 .signed-profile{display:flex;align-items:center;gap:11px;padding:13px;background:#0b1729;border:1px solid #2f4966;border-radius:12px;margin-bottom:12px}
 .signed-profile>div:last-child{display:flex;flex-direction:column;gap:4px}.signed-profile b{font-size:13px}.signed-profile small{font-size:9px;color:#8da4c0}
 body.is-battle .top-actions .account-chip{display:none}
-body.is-battle .top-actions .resource:nth-child(n+2){display:none}
+body.is-battle .top-actions .resource:nth-of-type(n+2){display:none}
 @media(max-width:620px){
  .lobby-account{padding:9px 10px}.lobby-account-copy span{font-size:8px}
  .lobby-hero{min-height:0;padding:25px 11px 12px}
@@ -351,6 +351,13 @@ body.is-battle .top-actions .resource:nth-child(n+2){display:none}
  .lobby-tile>span{width:26px;height:26px;font-size:15px}.lobby-tile b{font-size:9px}.lobby-tile small{font-size:7px}
  .lobby-bottom-nav{padding:3px}.lobby-bottom-nav button{padding:3px;font-size:7px}
 }
+
+/* Keep the first status chip visible in the compact battle header */
+body.is-battle .top-actions .resource:first-of-type{display:flex}
+.board-slot.empty{background:linear-gradient(145deg,#182b42,#101d31);border-color:#38516a}
+.board-slot.empty:focus-visible{outline:2px solid #7fe8ed;outline-offset:-2px}
+.path-cell{background:linear-gradient(145deg,#2a4966,#1d354f);border-color:#587d9c}
+.path-cell.cross{background:linear-gradient(90deg,#294a68,#3a5b78,#294a68)}
 </style>
 </head>
 <body>
@@ -427,7 +434,7 @@ body.is-battle .top-actions .resource:nth-child(n+2){display:none}
             <button class="btn subtle" id="moveBtn">이동</button>
           </div>
         </div>
-        <div class="board-guidance"><span>X 적 경로 · ○ 펄서 배치 칸</span><span id="selectionInfo">선택 0 / 4</span></div>
+        <div class="board-guidance"><span>밝은 통로가 적의 경로야. 나머지 30칸은 모두 네 펄서 배치 공간이야.</span><span id="selectionInfo">선택 0 / 4</span></div>
         <div class="board-shell">
           <div class="unit-board" id="unitBoard">
             <div class="board-grid" id="boardGrid"></div>
