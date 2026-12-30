@@ -850,7 +850,16 @@ if(saved.totalKills)totalKills=saved.totalKills;
 if(Array.isArray(saved.deck)&&saved.deck.length===4&&new Set(saved.deck).size===4&&saved.deck.every(k=>types[k]))deck=saved.deck.slice();
 
 function persist(){
- try{localStorage.setItem("timefall-save",JSON.stringify({shards:shards,rp:rp,research:Object.fromEntries(Object.keys(research).map(k=>[k,research[k].level])),recordWave:recordWave,totalKills:totalKills,deck:deck}))}catch(e){}
+ try{
+  // 덱은 유효한 4종 조합일 때만 저장한다.
+  // 편성 중 3종 이하가 된 상태로 저장해 기존 덱을 덮어쓰지 않는다.
+  const validDeck=Array.isArray(deck)&&deck.length===4&&new Set(deck).size===4&&deck.every(k=>PULSAR_ORDER.includes(k));
+  const previous=JSON.parse(localStorage.getItem("timefall-save")||"{}");
+  const previousDeck=Array.isArray(previous.deck)&&previous.deck.length===4&&new Set(previous.deck).size===4&&previous.deck.every(k=>PULSAR_ORDER.includes(k))
+   ?previous.deck.slice():PULSAR_ORDER.slice(0,4);
+  const deckToSave=validDeck?deck.slice():previousDeck;
+  localStorage.setItem("timefall-save",JSON.stringify({shards:shards,rp:rp,research:Object.fromEntries(Object.keys(research).map(k=>[k,research[k].level])),recordWave:recordWave,totalKills:totalKills,deck:deckToSave}));
+ }catch(e){}
 }
 function rLevel(id){return research[id]?research[id].level:0}
 function requiredHits(w){return Math.ceil(w*w/5+13)}
@@ -1042,8 +1051,8 @@ function mergeUnits(sourceSlot,targetSlot){
  if(source.stage>=10){
   log("최대 단계라 더 이상 합성할 수 없어.","warn");return;
  }
- // A fusion must visibly transform: exclude the source type from the random result.
- const pool=Object.keys(types).filter(id=>id!==source.type);
+ // 합성 결과는 기본 5종 전체에서 무작위로 결정한다. 같은 종류가 다시 나올 수도 있다.
+ const pool=PULSAR_ORDER;
  const resultType=pool[Math.floor(Math.random()*pool.length)];
  const resultStage=source.stage+1;
  units=units.filter(u=>u.slot!==sourceSlot&&u.slot!==targetSlot);
