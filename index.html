@@ -148,6 +148,17 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .board-slot.selected{border:2px solid #f1d17e;background:linear-gradient(150deg,#34402f,#172236);box-shadow:0 0 15px #f1d17e36}
 .board-slot.move-source{border:2px solid #69e8ee;box-shadow:0 0 15px #69e8ee44}
 .board-slot .unit-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--glow);background:radial-gradient(circle,#29435d,var(--orb));color:var(--glow);font-size:17px;box-shadow:0 0 12px color-mix(in srgb,var(--glow) 20%,transparent)}
+/* Inline vector artwork for all five Pulsars: no external image assets required. */
+.pulsar-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px var(--glow))}
+.pulsar-art .art-dark{fill:var(--orb);stroke:var(--glow);stroke-width:2}
+.pulsar-art .art-line{fill:none;stroke:var(--glow);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pulsar-art .art-bright{fill:none;stroke:#f2ffff;stroke-width:1.3;stroke-linecap:round;opacity:.9}
+.pulsar-art .art-core{fill:var(--glow);opacity:.95}
+.board-slot .unit-icon,.lobby-pulsar i{padding:3px}
+.lobby-pulsar i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--glow);background:radial-gradient(circle,#203952,var(--orb));font-style:normal;box-shadow:0 0 16px color-mix(in srgb,var(--glow) 28%,transparent)}
+.board-slot .unit-icon{width:34px;height:34px}
+@media(max-width:620px){.board-slot .unit-icon{width:29px;height:29px}.lobby-pulsar i{width:32px;height:32px}}
+
 .board-slot b{font-size:9px;line-height:1.1}
 .board-slot small{font-size:8px;color:#91a7c4}
 .board-slot .lane-chip{position:absolute;top:4px;left:5px;font-size:7px;color:#7891af}
@@ -765,6 +776,18 @@ const MAX_SLOTS=PLACEMENT_CELLS.length; // 15 deployment cells on the 7 × 4 sol
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
 let shards=80,rp=60,energy=250,residue=0,enemyLevel=1,kills=0,totalKills=0,recordWave=0;
 let enemies=[],units=[],dragState=null;
+
+function pulsarArt(id){
+ const common='<circle class="art-dark" cx="24" cy="24" r="18"/>';
+ const art={
+  basic:'<circle class="art-core" cx="24" cy="24" r="9"/><circle class="art-bright" cx="20" cy="19" r="4"/><circle class="art-line" cx="24" cy="24" r="14"/>',
+  accel:'<path class="art-line" d="M27 3 12 25h10l-3 20 17-25H25z"/><path class="art-bright" d="m27 8-9 15h8l-2 12"/>',
+  reverse:'<path class="art-line" d="M11 18A15 15 0 1 1 9 30"/><path class="art-line" d="M5 14v9h9"/><path class="art-bright" d="M24 12v12l8 5"/><circle class="art-core" cx="24" cy="24" r="3"/>',
+  freeze:'<path class="art-line" d="M24 5v38M7.5 14.5l33 19M7.5 33.5l33-19M17 9l7 5 7-5M17 39l7-5 7 5M8 23l7 1-2-7M40 25l-7-1 2 7"/>',
+  collapse:'<path class="art-line" d="M24 4 29 15 41 10 36 22 45 29 32 31 30 44 21 35 10 41 14 28 4 20 17 18z"/><path class="art-bright" d="m24 11-3 11 7 3-7 9"/><circle class="art-core" cx="25" cy="25" r="4"/>'
+ };
+ return '<svg class="pulsar-art" viewBox="0 0 48 48" aria-hidden="true">'+common+(art[id]||art.basic)+'</svg>';
+}
 const PULSAR_ORDER=["basic","accel","reverse","freeze","collapse"];
 let deck=["basic","accel","reverse","freeze"];
 let gameEnded=false,selectedResearch=null,speed=1;
@@ -886,7 +909,7 @@ function renderBoard(){
    const slot=SLOT_INDEX.get(key),u=unitAt(slot),cell=document.createElement("button");cell.type="button";
    cell.className="board-slot "+(u?"occupied "+types[u.type].cls:"empty");cell.dataset.slot=String(slot);
    if(u)cell.style.setProperty("--glow",glow[u.type]);
-   if(u)cell.innerHTML='<span class="stage-chip">◆ '+u.stage+'</span><span class="unit-icon">'+types[u.type].icon+'</span><b>'+types[u.type].name+'</b>';
+   if(u)cell.innerHTML='<span class="stage-chip">◆ '+u.stage+'</span><span class="unit-icon">'+pulsarArt(u.type)+'</span><b>'+types[u.type].name+'</b>';
    else cell.innerHTML="";
    cell.addEventListener("pointerdown",event=>beginUnitDrag(event,slot));
    grid.appendChild(cell);
@@ -1139,7 +1162,7 @@ function frame(now){const dt=Math.min(.08,(now-last)/1000)*speed;last=now;tick(d
 function renderDeck(){
  const row=$("lobbyPulsarRow");if(row)row.innerHTML="";
  deck.forEach(id=>{
-  const t=types[id];if(row){const el=document.createElement("div");el.className="lobby-pulsar "+t.cls;el.innerHTML="<i>"+t.icon+"</i><b>"+t.name+"</b>";row.appendChild(el)}
+  const t=types[id];if(row){const el=document.createElement("div");el.className="lobby-pulsar "+t.cls;el.innerHTML="<i>"+pulsarArt(id)+"</i><b>"+t.name+"</b>";row.appendChild(el)}
  });
  $("deckCount").textContent=deck.length+" / 4 선택";
  $("lobbyDeckCount").textContent=deck.length+" / 4";
