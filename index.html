@@ -551,7 +551,8 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
 /* TIMEFALL deck image + centered, pannable research map */
 .lobby-pulsar-row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .pulsar-art{display:block;width:100%;height:100%;object-fit:contain;overflow:hidden;border-radius:5px;filter:drop-shadow(0 0 5px var(--glow))}
-.collection-item>i .pulsar-art,.board-slot .unit-icon .pulsar-art,.lobby-pulsar i .pulsar-art{width:100%;height:100%;object-fit:contain}
+.collection-item>i .pulsar-art,.board-slot .unit-icon .pulsar-art,.lobby-pulsar i .pulsar-art{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;flex:none}
+ .pulsar-art{max-width:100%;max-height:100%;pointer-events:none}
 .tree-scroll{position:relative;width:100%;height:min(70vh,740px);min-height:540px;overflow:auto;touch-action:none;overscroll-behavior:contain;cursor:grab;scrollbar-width:thin;scrollbar-color:#a58b68 transparent}
 .tree-scroll.is-panning{cursor:grabbing}
 .tree{position:relative;width:1400px;height:1000px;min-width:1400px;min-height:1000px;margin:0}
@@ -858,7 +859,7 @@ let enemies=[],units=[],dragState=null;
 function pulsarArt(id){
  const safeId=["basic","accel","reverse","freeze","collapse"].includes(id)?id:"basic";
  const fallback={basic:"◉",accel:"ϟ",reverse:"↶",freeze:"❄",collapse:"✹"}[safeId];
- return '<img class="pulsar-art" src="./assets/pulsars/'+safeId+'.webp?v=20261231" alt="'+types[safeId].name+'" width="96" height="96" decoding="async" onerror="this.replaceWith(document.createTextNode(\''+fallback+'\'))">';
+ return '<img class="pulsar-art" src="https://raw.githubusercontent.com/sugong1114/TimeFall/main/assets/pulsars/'+safeId+'.webp?rev=20261231b" alt="'+types[safeId].name+'" width="96" height="96" loading="eager" decoding="sync" onerror="this.replaceWith(document.createTextNode(\''+fallback+'\'))">';
 }
 const PULSAR_ORDER=["basic","accel","reverse","freeze","collapse"];
 let deck=["basic","accel","reverse","freeze"];
@@ -1075,9 +1076,12 @@ function mergeUnits(sourceSlot,targetSlot){
  if(source.stage>=10){
   log("최대 단계라 더 이상 합성할 수 없어.","warn");return;
  }
- // 합성 결과는 기본 5종 전체에서 무작위로 결정한다. 같은 종류가 다시 나올 수도 있다.
- const pool=PULSAR_ORDER;
- const resultType=pool[Math.floor(Math.random()*pool.length)];
+ // 합성 결과도 현재 출전 덱 4종 안에서만 결정한다.
+  const pool=selectedDeckIds();
+  if(pool.length!==4){
+   log("출전 덱 4종을 먼저 확정해 줘.","warn");return;
+  }
+  const resultType=pool[Math.floor(Math.random()*pool.length)];
  const resultStage=source.stage+1;
  units=units.filter(u=>u.slot!==sourceSlot&&u.slot!==targetSlot);
  units.push({id:Date.now()+Math.random(),type:resultType,stage:resultStage,slot:targetSlot,cd:.2});
