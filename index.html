@@ -904,7 +904,8 @@ function beginUnitDrag(event,slot){
  const source=event.currentTarget;
  dragState={sourceSlot:slot,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false,ghost:null,hover:null};
  source.classList.add("dragging");
- try{source.setPointerCapture(event.pointerId)}catch(error){}
+ // Keep pointer tracking on the document so touch/mouse drags can end over another slot.
+ if(event.cancelable)event.preventDefault();
 }
 function moveUnitDrag(event){
  if(!dragState||event.pointerId!==dragState.pointerId)return;
@@ -970,13 +971,14 @@ function mergeUnits(sourceSlot,targetSlot){
  if(source.stage>=10){
   log("최대 단계라 더 이상 합성할 수 없어.","warn");return;
  }
- const pool=Object.keys(types);
+ // A fusion must visibly transform: exclude the source type from the random result.
+ const pool=Object.keys(types).filter(id=>id!==source.type);
  const resultType=pool[Math.floor(Math.random()*pool.length)];
  const resultStage=source.stage+1;
  units=units.filter(u=>u.slot!==sourceSlot&&u.slot!==targetSlot);
  units.push({id:Date.now()+Math.random(),type:resultType,stage:resultStage,slot:targetSlot,cd:.2});
  renderBoard();updateStats();
- log("합성 성공! "+types[resultType].name+" 펄서 · STAGE "+resultStage+" (무작위 변환)","good");
+ log(types[source.type].name+" 2개 합성 → "+types[resultType].name+" 펄서 · STAGE "+resultStage,"good");
 }
 function summon(){
  if(gameEnded)return;
@@ -1105,7 +1107,7 @@ function restart(){
  waveActive=false;paused=false;gameEnded=false;spawnLeft=0;spawnedThisWave=0;speed=1;
  $("gameOver").classList.remove("show");$("startWave").disabled=false;$("pauseBtn").disabled=true;
  $("summonBtn").disabled=false;$("speedBtn").textContent="배속 ×1";$("logList").innerHTML="";
- log("솔로 모드 준비 완료.","good");log("15개 배치 공간에 덱의 펄서를 소환하고 같은 종류·단계 2개를 드래그해 합성해.");
+ log("솔로 모드 준비 완료.","good");log("덱에서 고른 4종 중 무작위 펄서를 소환해. 같은 종류·같은 단계 2개를 드래그해 합성하면 다른 종류의 한 단계 높은 펄서가 돼. 빈칸 이동은 불가능해.");
  renderBoard();updateStats();
 }
 function tick(dt){
