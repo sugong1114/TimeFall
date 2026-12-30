@@ -547,6 +547,26 @@ body{background:radial-gradient(ellipse at 50% -18%,#fffaf0 0%,#eee5d6 56%,#ded1
 .log-item{color:#75634e}
 .btn,.btn.subtle{background:#ece2d2;border-color:#c9b89d;color:#594832}.btn.primary,.lobby-play{background:linear-gradient(100deg,#9c7b56,#806548);border-color:#8b6e4d;color:#fff8ed}
 input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;border-color:#cdbda5!important}
+
+/* TIMEFALL deck image + centered, pannable research map */
+.lobby-pulsar-row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.pulsar-art{display:block;width:100%;height:100%;object-fit:contain;overflow:hidden;border-radius:5px;filter:drop-shadow(0 0 5px var(--glow))}
+.collection-item>i .pulsar-art,.board-slot .unit-icon .pulsar-art,.lobby-pulsar i .pulsar-art{width:100%;height:100%;object-fit:contain}
+.tree-scroll{position:relative;width:100%;height:min(70vh,740px);min-height:540px;overflow:auto;touch-action:none;overscroll-behavior:contain;cursor:grab;scrollbar-width:thin;scrollbar-color:#a58b68 transparent}
+.tree-scroll.is-panning{cursor:grabbing}
+.tree{position:relative;width:1400px;height:1000px;min-width:1400px;min-height:1000px;margin:0}
+.tree svg{position:absolute;inset:0;width:1400px;height:1000px;pointer-events:none}
+.tree .node{width:128px;min-height:76px}
+.tree .node.root{width:144px;min-height:84px;box-shadow:0 0 0 7px #75dfe722,0 0 34px #75dfe755}
+@media(max-width:620px){
+ .lobby-pulsar-row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .lobby-pulsar{padding:6px 1px}
+ .lobby-pulsar b{font-size:7px}
+ .tree-scroll{height:min(66svh,640px);min-height:480px}
+ .tree{width:1400px;height:1000px;min-width:1400px;min-height:1000px}
+ .tree .node{width:116px;min-height:72px;padding:7px 5px}
+ .tree .node.root{width:136px;min-height:82px}
+}
 </style>
 </head>
 <body>
@@ -689,29 +709,39 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
     <div class="panel-head"><div><div class="eyebrow">Unified research network</div><div class="panel-title">통합 연구 트리</div></div><span class="pill">ONE TREE · FIXED NODES</span></div>
     <div class="research-wrap">
       <div class="research-intro"><span>하나의 연구 트리에서 연결된 노드를 따라 해금해.</span><span>각 연구 최대 10단계</span></div>
-      <div class="tree-scroll"><div class="tree" id="tree">
-        <svg viewBox="0 0 900 640" aria-hidden="true">
-          <path class="edge" data-edge="core-attack" d="M450 76 L245 145"/><path class="edge" data-edge="core-time" d="M450 76 L450 145"/><path class="edge" data-edge="core-economy" d="M450 76 L655 145"/>
-          <path class="edge" data-edge="attack-damage" d="M245 145 L105 280"/><path class="edge" data-edge="attack-speed" d="M245 145 L245 280"/><path class="edge" data-edge="attack-pierce" d="M245 145 L385 280"/>
-          <path class="edge" data-edge="time-basic" d="M450 145 L105 430"/><path class="edge" data-edge="time-accel" d="M450 145 L275 430"/><path class="edge" data-edge="time-reverse" d="M450 145 L450 430"/><path class="edge" data-edge="time-freeze" d="M450 145 L625 430"/><path class="edge" data-edge="time-collapse" d="M450 145 L795 430"/>
-          <path class="edge" data-edge="economy-loot" d="M655 145 L655 280"/><path class="edge" data-edge="loot-residue" d="M655 280 L655 430"/>
-          <path class="edge" data-edge="damage-pierce" d="M105 280 L385 280"/>
-        </svg>
-        <button class="node root unlocked" data-node="core" style="left:50%;top:11%" disabled><span class="level">CORE</span><div class="node-icon">⌬</div><b>시간 연구 핵</b><small>시작 노드</small></button>
-        <button class="node" data-node="attack" style="left:27.2%;top:23%"><span class="level"></span><div class="node-icon">✦</div><b>공격 연구</b><small>공격 계열 개방</small></button>
-        <button class="node" data-node="time" style="left:50%;top:23%"><span class="level"></span><div class="node-icon">⌁</div><b>시간 연구</b><small>시간 계열 개방</small></button>
-        <button class="node" data-node="economy" style="left:72.8%;top:23%"><span class="level"></span><div class="node-icon">◇</div><b>자원 연구</b><small>경제 계열 개방</small></button>
-        <button class="node" data-node="damage" style="left:11.7%;top:44%"><span class="level"></span><div class="node-icon">✹</div><b>화력 증폭</b><small>직접 피해 +</small></button>
-        <button class="node" data-node="speed" style="left:27.2%;top:44%"><span class="level"></span><div class="node-icon">ϟ</div><b>연사 개선</b><small>발사 간격 -0.005초</small></button>
-        <button class="node" data-node="pierce" style="left:42.8%;top:44%"><span class="level"></span><div class="node-icon">➤</div><b>관통 연구</b><small>추가 피해 강화</small></button>
-        <button class="node" data-node="loot" style="left:72.8%;top:44%"><span class="level"></span><div class="node-icon">✧</div><b>전리품 탐색</b><small>보상 증가</small></button>
-        <button class="node" data-node="basic" style="left:11.7%;top:68%"><span class="level"></span><div class="node-icon">◉</div><b>기본 펄서</b><small>시간 감소량 강화</small></button>
-        <button class="node" data-node="accel" style="left:30.6%;top:68%"><span class="level"></span><div class="node-icon">ϟ</div><b>가속 펄서</b><small>시간 흐름 가속</small></button>
-        <button class="node" data-node="reverse" style="left:50%;top:68%"><span class="level"></span><div class="node-icon">↶</div><b>역행 펄서</b><small>후퇴 거리 강화</small></button>
-        <button class="node" data-node="freeze" style="left:69.4%;top:68%"><span class="level"></span><div class="node-icon">❄</div><b>정지 펄서</b><small>정지 시간 강화</small></button>
-        <button class="node" data-node="collapse" style="left:88.3%;top:68%"><span class="level"></span><div class="node-icon">✹</div><b>붕괴 펄서</b><small>HP 피해 강화</small></button>
-        <button class="node" data-node="residue" style="left:72.8%;top:88%"><span class="level"></span><div class="node-icon">◌</div><b>잔여물 분석</b><small>잔여물 피해 감소</small></button>
-      </div></div>
+      <div class="tree-scroll" id="treeViewport" aria-label="연구 트리. 드래그하거나 스와이프해서 이동">
+        <div class="tree" id="tree">
+          <svg viewBox="0 0 1400 1000" aria-hidden="true">
+            <path class="edge" data-edge="core-attack" d="M700 500 L392 320"/>
+            <path class="edge" data-edge="core-time" d="M700 500 L700 210"/>
+            <path class="edge" data-edge="core-economy" d="M700 500 L1008 320"/>
+            <path class="edge" data-edge="attack-damage" d="M392 320 L126 120"/>
+            <path class="edge" data-edge="attack-speed" d="M392 320 L126 500"/>
+            <path class="edge" data-edge="attack-pierce" d="M392 320 L392 880"/>
+            <path class="edge" data-edge="time-basic" d="M700 210 L532 60"/>
+            <path class="edge" data-edge="time-accel" d="M700 210 L700 60"/>
+            <path class="edge" data-edge="time-reverse" d="M700 210 L868 60"/>
+            <path class="edge" data-edge="time-freeze" d="M700 210 L532 940"/>
+            <path class="edge" data-edge="time-collapse" d="M700 210 L868 940"/>
+            <path class="edge" data-edge="economy-loot" d="M1008 320 L1274 500"/>
+            <path class="edge" data-edge="loot-residue" d="M1274 500 L1274 880"/>
+          </svg>
+          <button class="node root unlocked" data-node="core" style="left:50%;top:50%" disabled><span class="level">CORE</span><div class="node-icon">⌬</div><b>시간 연구 핵</b><small>시작 노드</small></button>
+          <button class="node" data-node="attack" style="left:28%;top:32%"><span class="level"></span><div class="node-icon">✦</div><b>공격 연구</b><small>공격 계열 개방</small></button>
+          <button class="node" data-node="time" style="left:50%;top:21%"><span class="level"></span><div class="node-icon">⌁</div><b>시간 연구</b><small>시간 계열 개방</small></button>
+          <button class="node" data-node="economy" style="left:72%;top:32%"><span class="level"></span><div class="node-icon">◇</div><b>자원 연구</b><small>경제 계열 개방</small></button>
+          <button class="node" data-node="damage" style="left:9%;top:12%"><span class="level"></span><div class="node-icon">✹</div><b>화력 증폭</b><small>직접 피해 +</small></button>
+          <button class="node" data-node="speed" style="left:9%;top:50%"><span class="level"></span><div class="node-icon">ϟ</div><b>연사 개선</b><small>발사 간격 -0.005초</small></button>
+          <button class="node" data-node="pierce" style="left:28%;top:88%"><span class="level"></span><div class="node-icon">➤</div><b>관통 연구</b><small>추가 피해 강화</small></button>
+          <button class="node" data-node="loot" style="left:91%;top:50%"><span class="level"></span><div class="node-icon">✧</div><b>전리품 탐색</b><small>보상 증가</small></button>
+          <button class="node" data-node="basic" style="left:38%;top:6%"><span class="level"></span><div class="node-icon">◉</div><b>기본 펄서</b><small>시간 감소량 강화</small></button>
+          <button class="node" data-node="accel" style="left:50%;top:6%"><span class="level"></span><div class="node-icon">ϟ</div><b>가속 펄서</b><small>시간 흐름 가속</small></button>
+          <button class="node" data-node="reverse" style="left:62%;top:6%"><span class="level"></span><div class="node-icon">↶</div><b>역행 펄서</b><small>후퇴 거리 강화</small></button>
+          <button class="node" data-node="freeze" style="left:38%;top:94%"><span class="level"></span><div class="node-icon">❄</div><b>정지 펄서</b><small>정지 시간 강화</small></button>
+          <button class="node" data-node="collapse" style="left:62%;top:94%"><span class="level"></span><div class="node-icon">✹</div><b>붕괴 펄서</b><small>HP 피해 강화</small></button>
+          <button class="node" data-node="residue" style="left:91%;top:88%"><span class="level"></span><div class="node-icon">◌</div><b>잔여물 분석</b><small>잔여물 피해 감소</small></button>
+        </div>
+      </div>
       <div class="research-detail"><div><b id="researchTitle">연구 노드를 선택해 줘</b><p id="researchDesc">연결된 노드를 선택해 연구를 해금할 수 있어.</p></div><button class="btn primary" id="buyResearch" disabled>연구 해금</button></div>
     </div>
   </section>
@@ -827,7 +857,8 @@ let enemies=[],units=[],dragState=null;
 
 function pulsarArt(id){
  const safeId=PULSAR_ORDER.includes(id)?id:"basic";
- return '<img class="pulsar-art" src="assets/pulsars/'+safeId+'.webp" alt="'+types[safeId].name+'" loading="lazy">';
+ // 상대 경로와 버전 쿼리로 GitHub Pages 하위 경로 및 브라우저 캐시를 함께 처리한다.
+ return '<img class="pulsar-art" src="./assets/pulsars/'+safeId+'.webp?v=20261231-2" alt="'+types[safeId].name+'" decoding="async">';
 }
 const PULSAR_ORDER=["basic","accel","reverse","freeze","collapse"];
 let deck=["basic","accel","reverse","freeze"];
@@ -1058,7 +1089,9 @@ function summon(){
  const free=emptySlots();if(energy<50||!free.length)return;
  energy-=50;
  const slot=free[Math.floor(Math.random()*free.length)];
- const pool=deck,type=pool[Math.floor(Math.random()*pool.length)];
+ const pool=selectedDeckIds();
+ if(pool.length!==4){log("덱에서 출전할 펄서 4종을 먼저 선택해 줘.","warn");return}
+ const type=pool[Math.floor(Math.random()*pool.length)];
  units.push({id:Date.now()+Math.random(),type:type,stage:1,slot:slot,cd:Math.random()*.35});
  renderBoard();updateStats();
  const p=slotCoords(slot);log(types[type].name+" 펄서 소환 · 배치 "+(p.r+1)+"행 "+(p.c+1)+"열","good");
@@ -1213,24 +1246,33 @@ function tick(dt){
  updateStats();
 }
 function frame(now){const dt=Math.min(.08,(now-last)/1000)*speed;last=now;tick(dt);requestAnimationFrame(frame)}
+function selectedDeckIds(){
+ if(!Array.isArray(deck))return [];
+ return PULSAR_ORDER.filter(id=>deck.includes(id)).slice(0,4);
+}
 function renderDeck(){
+ // 로비 미리보기와 실제 소환 덱은 선택된 4종만 사용한다.
+ const activeDeck=selectedDeckIds();
+ if(deck.length!==activeDeck.length||deck.some(id=>!PULSAR_ORDER.includes(id)))deck=activeDeck.slice();
  const row=$("lobbyPulsarRow");if(row)row.innerHTML="";
- deck.forEach(id=>{
-  const t=types[id];if(row){const el=document.createElement("div");el.className="lobby-pulsar "+t.cls;el.innerHTML="<i>"+pulsarArt(id)+"</i><b>"+t.name+"</b>";row.appendChild(el)}
+ activeDeck.forEach(id=>{
+  const t=types[id];
+  if(row){const el=document.createElement("div");el.className="lobby-pulsar "+t.cls;el.innerHTML="<i>"+pulsarArt(id)+"</i><b>"+t.name+"</b>";row.appendChild(el)}
  });
- $("deckCount").textContent=deck.length+" / 4 선택";
- $("lobbyDeckCount").textContent=deck.length+" / 4";
- $("deckHint").textContent=deck.length===4?"전투에 출전할 4종이 저장돼 있어.":"현재 "+deck.length+"종 선택됨 · "+(4-deck.length)+"종 더 선택해.";
+ $("deckCount").textContent=activeDeck.length+" / 4 선택";
+ $("lobbyDeckCount").textContent=activeDeck.length+" / 4";
+ $("deckHint").textContent=activeDeck.length===4?"출전할 펄서 4종이 저장돼 있어.":"현재 "+activeDeck.length+"종 선택됨 · "+(4-activeDeck.length)+"종 더 선택해.";
  document.querySelectorAll(".deck-choice").forEach(btn=>{
-  const chosen=deck.includes(btn.dataset.pulsar);btn.classList.toggle("chosen",chosen);
+  const chosen=activeDeck.includes(btn.dataset.pulsar);btn.classList.toggle("chosen",chosen);
   const icon=btn.querySelector("i");
   if(icon)icon.innerHTML=pulsarArt(btn.dataset.pulsar);
   btn.setAttribute("aria-pressed",String(chosen));btn.querySelector("span").textContent=chosen?"선택됨":"선택하기";
-  btn.disabled=!chosen&&deck.length>=4;
+  btn.disabled=!chosen&&activeDeck.length>=4;
  });
 }
 function toggleDeckPulsar(id){
- if(!types[id])return;
+ if(!PULSAR_ORDER.includes(id))return;
+ deck=selectedDeckIds();
  if(deck.includes(id)){if(deck.length<=1){$("deckHint").textContent="최소 1종은 선택해야 해.";return}deck=deck.filter(x=>x!==id)}
  else if(deck.length<4)deck.push(id);
  renderDeck();persist();
@@ -1242,7 +1284,7 @@ function showScreen(name){
  document.body.classList.toggle("is-battle",name==="battle");
  if(name==="battle"&&waveActive){paused=false;$("pauseBtn").textContent="일시 정지"}
  if(name==="lobby"&&waveActive){paused=true;$("pauseBtn").textContent="계속하기"}
- if(name==="research")renderTree();
+ if(name==="research"){renderTree();requestAnimationFrame(centerResearchTree);}
  if(name==="shop")$("shopGoldMirror").textContent=Math.floor(shards);
  updateStats();
 }
@@ -1250,7 +1292,7 @@ function closeMenu(){$("menuModal").classList.remove("open");$("menuModal").setA
 function openMenu(){$("menuModal").classList.add("open");$("menuModal").setAttribute("aria-hidden","false")}
 function closeNotice(){$("noticeModal").classList.remove("open");$("noticeModal").setAttribute("aria-hidden","true")}
 function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noticeModal").setAttribute("aria-hidden","false")}
-$("enterBattle").addEventListener("click",()=>{if(deck.length!==4){showScreen("deck");return}showScreen("battle")});
+$("enterBattle").addEventListener("click",()=>{if(selectedDeckIds().length!==4){showScreen("deck");return}showScreen("battle")});
 document.querySelectorAll(".deck-choice").forEach(btn=>btn.addEventListener("click",()=>toggleDeckPulsar(btn.dataset.pulsar)));
 $("backLobby").addEventListener("click",()=>showScreen("lobby"));
 $("gameOverLobby").addEventListener("click",()=>showScreen("lobby"));
@@ -1282,6 +1324,44 @@ $("pauseBtn").addEventListener("click",()=>{
 $("speedBtn").addEventListener("click",()=>{speed=speed===1?2:1;$("speedBtn").textContent="배속 ×"+speed});
 $("restartBtn").addEventListener("click",restart);
 const nodeButtons=Array.from(document.querySelectorAll(".node[data-node]"));
+const treeViewport=$("treeViewport");
+let treePan=null,treeSuppressClickUntil=0;
+function centerResearchTree(){
+ if(!treeViewport)return;
+ treeViewport.scrollLeft=Math.max(0,700-treeViewport.clientWidth/2);
+ treeViewport.scrollTop=Math.max(0,500-treeViewport.clientHeight/2);
+}
+if(treeViewport){
+ treeViewport.addEventListener("pointerdown",event=>{
+  if(event.pointerType==="mouse"&&event.button!==0)return;
+  treePan={pointerId:event.pointerId,x:event.clientX,y:event.clientY,left:treeViewport.scrollLeft,top:treeViewport.scrollTop,moved:false};
+ });
+ treeViewport.addEventListener("pointermove",event=>{
+  if(!treePan||event.pointerId!==treePan.pointerId)return;
+  const dx=event.clientX-treePan.x,dy=event.clientY-treePan.y;
+  if(!treePan.moved&&Math.hypot(dx,dy)<7)return;
+  if(!treePan.moved){
+   treePan.moved=true;treeViewport.classList.add("is-panning");
+   try{treeViewport.setPointerCapture(event.pointerId)}catch(error){}
+  }
+  if(event.cancelable)event.preventDefault();
+  treeViewport.scrollLeft=treePan.left-dx;
+  treeViewport.scrollTop=treePan.top-dy;
+ });
+ const finishTreePan=event=>{
+  if(!treePan||event.pointerId!==treePan.pointerId)return;
+  if(treePan.moved)treeSuppressClickUntil=performance.now()+450;
+  treePan=null;treeViewport.classList.remove("is-panning");
+ };
+ treeViewport.addEventListener("pointerup",finishTreePan);
+ treeViewport.addEventListener("pointercancel",finishTreePan);
+ treeViewport.addEventListener("click",event=>{
+  if(performance.now()<treeSuppressClickUntil){
+   event.preventDefault();event.stopPropagation();treeSuppressClickUntil=0;
+  }
+ },true);
+}
+function available(id){
 function available(id){const r=research[id];return !!r&&(!r.parent||research[r.parent].level>0)}
 function renderTree(){
  nodeButtons.forEach(btn=>{
