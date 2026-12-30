@@ -37,7 +37,7 @@ Open index.html in a modern browser, or enable GitHub Pages:
 - **Placement:** move a Pulsar to an empty deployment space. A Pulsar automatically targets enemies within its range.
 - **Visible projectiles:** each shot animates from the Pulsar's board position to its target.
 - **Drag-to-fuse:** dragging a Pulsar onto another Pulsar fuses them only when both are the same type and same stage. A drop onto an empty deployment space does nothing; normal repositioning is disabled.
-- **Fusion result:** each successful fusion consumes both source Pulsars, creates one Pulsar in the target space, increases the stage by one, and randomly changes its type among all five Pulsar types. Fusion is capped at stage 10.
+- **Fusion result:** each successful fusion consumes exactly two Pulsars of the same type and stage, creates one Pulsar in the target space, increases the stage by one, and randomly transforms it into one of the other four Pulsar types (never the same type). Fusion is capped at stage 10. Dragging onto an empty space never moves a Pulsar.
 - **Distinct Pulsars:**
   - Basic reduces an enemy's remaining time.
   - Acceleration makes the enemy's time flow faster temporarily.
