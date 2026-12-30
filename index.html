@@ -858,8 +858,15 @@ let enemies=[],units=[],dragState=null;
 
 function pulsarArt(id){
  const safeId=["basic","accel","reverse","freeze","collapse"].includes(id)?id:"basic";
- const fallback={basic:"◉",accel:"ϟ",reverse:"↶",freeze:"❄",collapse:"✹"}[safeId];
- return '<img class="pulsar-art" src="https://raw.githubusercontent.com/sugong1114/TimeFall/main/assets/pulsars/'+safeId+'.webp?rev=20261231b" alt="'+types[safeId].name+'" width="96" height="96" loading="eager" decoding="sync" onerror="this.replaceWith(document.createTextNode(\''+fallback+'\'))">';
+ // 외부 이미지 서버/배포 경로에 의존하지 않도록 펄서별 SVG를 화면에 직접 그린다.
+ const glyph={
+  basic:'<circle class="art-line" cx="48" cy="48" r="24"/><circle class="art-bright" cx="48" cy="48" r="15"/><circle class="art-core" cx="48" cy="48" r="7"/>',
+  accel:'<path class="art-line" d="M54 12 27 51h18l-5 25 31-42H51z"/><path class="art-bright" d="m54 12-3 31"/>',
+  reverse:'<path class="art-line" d="M27 42a22 22 0 1 1 4 20"/><path class="art-line" d="m17 31 10 11 11-10"/><path class="art-bright" d="M48 29v19l13 8"/>',
+  freeze:'<path class="art-line" d="M48 17v62M21 32l54 32M21 64l54-32"/><path class="art-bright" d="m48 17-7 9m7-9 7 9M48 79l-7-9m7 9 7-9M21 32l12 1m-12-1 5 11M75 64l-12-1m12 1-5-11M21 64l12-1m-12 1 5-11M75 32l-12 1m12-1-5 11"/>',
+  collapse:'<path class="art-line" d="m48 13 8 22 22-8-12 20 18 15-24 1-12 23-8-23-24-1 18-15-12-20 22 8z"/><path class="art-bright" d="m48 13-3 27 13 8-16 12 6 26"/>'
+ }[safeId];
+ return '<svg class="pulsar-art" viewBox="0 0 96 96" role="img" aria-label="'+types[safeId].name+'" xmlns="http://www.w3.org/2000/svg"><circle class="art-dark" cx="48" cy="48" r="37"/><circle class="art-bright" cx="48" cy="48" r="32"/>'+glyph+'</svg>';
 }
 const PULSAR_ORDER=["basic","accel","reverse","freeze","collapse"];
 let deck=["basic","accel","reverse","freeze"];
