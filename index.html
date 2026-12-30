@@ -532,6 +532,21 @@ body{background:radial-gradient(ellipse at 50% -20%,#fffaf0 0%,#e9dfcc 52%,#d9cb
 #gameOver{background:#e8decbeb}.gameover-box h2{color:#58432e}.gameover-box p{color:#806d55}
 input,select,textarea{background:#fbf7ee!important;color:#4b3b2d!important;border-color:#c8b698!important}
 @media(max-width:620px){.lobby-topbar{background:linear-gradient(180deg,#e8decb 75%,#e8decb00)}}
+
+/* Final warm ivory / soft brown polish */
+:root{--bg:#e9e1d3;--panel:#f5efe4;--panel2:#e9dfcf;--line:#cdbda5;--text:#4b3d30;--muted:#897861;--cyan:#82988b;--gold:#b28d5e;--red:#b9786b;--green:#82977a}
+body{background:radial-gradient(ellipse at 50% -18%,#fffaf0 0%,#eee5d6 56%,#ded1bd 100%);color:#4b3d30}
+.panel,.side,.deploy-panel,.battle-panel,.modal-card,.menu-card,.shop-card,.event-card{background:linear-gradient(155deg,#faf6edf5,#eee5d7f5);border-color:#cdbda5;box-shadow:0 12px 30px #6e56351a}
+.topbar,.lobby-topbar{color:#4b3d30}
+.nav{background:#e3d8c7;border-color:#c9b99f}.nav button{color:#79674f}.nav button.active{background:#b9a486;color:#fffaf1;box-shadow:inset 0 0 0 1px #a58d6c}
+.resource,.currency-chip,.profile-chip{background:#f8f3e9;border-color:#d4c6b1;color:#6b5945}.resource b,.currency-chip b{color:#493b2f}
+.pulsar-card,.stat,.record-card,.research-detail,.deck-choice,.board-slot{background:linear-gradient(150deg,#f8f3e9,#eae0d1);border-color:#d0c1aa;color:#514230}
+.pulsar-card small,.stat span,.record-card span{color:#8b795f}
+.board-slot.empty{background:#eee6d9;color:#9a896f}.board-slot.selected{background:linear-gradient(150deg,#eadcc2,#ddcbae);border-color:#a98c60}
+.tree-scroll{background:radial-gradient(ellipse at 50% 0%,#f8f2e7,#e9dfd0 75%);border-color:#d0c1aa}
+.log-item{color:#75634e}
+.btn,.btn.subtle{background:#ece2d2;border-color:#c9b89d;color:#594832}.btn.primary,.lobby-play{background:linear-gradient(100deg,#9c7b56,#806548);border-color:#8b6e4d;color:#fff8ed}
+input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;border-color:#cdbda5!important}
 </style>
 </head>
 <body>
@@ -1124,7 +1139,8 @@ function fire(unit,e){
  spawnProjectile(unit,e);e.hp-=direct;e.hits++;e.lastHit=type;
  if(type==="basic")e.timeGauge=Math.min(100,e.timeGauge+(4+rLevel("basic")*2+(stage-1)*1.5)*.4);
  if(type==="accel"){e.flow=1.2+rLevel("accel")*.05+(stage-1)*.1;e.flowUntil=performance.now()+2400}
- if(type==="reverse"){
+ if(type==="reverse"&&e.timeDirection!==-1){
+  // Apply the reversal once while it is active; the Pulsar keeps its normal firing cycle.
   e.timeDirection=-1;e.reverseUntil=performance.now()+2400+rLevel("reverse")*300+(stage-1)*350;
  }
  if(type==="freeze")e.freezeUntil=performance.now()+(600+rLevel("freeze")*100+(stage-1)*150);
