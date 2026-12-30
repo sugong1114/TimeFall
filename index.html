@@ -1144,7 +1144,7 @@ function makeEnemy(){
  const el=document.createElement("div");el.className="enemy";
  el.innerHTML='<div class="enemy-bar"><i></i></div><div class="enemy-body">⌁</div><div class="enemy-time"><i></i></div>';
  $("enemyLayer").appendChild(el);
- const e={id:Date.now()+Math.random(),path:path,progress:0,hp:maxHp,maxHp:maxHp,timeGauge:50,hits:0,need:requiredHits(wave),flow:1,flowUntil:0,freezeUntil:0,timeDirection:1,reverseUntil:0,lastHit:"basic",el:el};
+ const e={id:Date.now()+Math.random(),path:path,progress:0,hp:maxHp,maxHp:maxHp,timeGauge:50,hits:0,need:requiredHits(wave),flow:1,flowUntil:0,freezeUntil:0,timeDirection:1,reversed:false,lastHit:"basic",el:el};
  enemies.push(e);updateEnemyVisual(e);
 }
 function removeEnemy(e,reason){
@@ -1185,9 +1185,10 @@ function fire(unit,e){
  spawnProjectile(unit,e);e.hp-=direct;e.hits++;e.lastHit=type;
  if(type==="basic")e.timeGauge=Math.min(100,e.timeGauge+(4+rLevel("basic")*2+(stage-1)*1.5)*.4);
  if(type==="accel"){e.flow=1.2+rLevel("accel")*.05+(stage-1)*.1;e.flowUntil=performance.now()+2400}
- if(type==="reverse"&&e.timeDirection!==-1){
-  // Apply the reversal once while it is active; the Pulsar keeps its normal firing cycle.
-  e.timeDirection=-1;e.reverseUntil=performance.now()+2400+rLevel("reverse")*300+(stage-1)*350;
+ if(type==="reverse"&&!e.reversed){
+  // 역행은 적마다 최초 1회만 적용하고, 적이 제거될 때까지 계속 유지한다.
+  // 발사 주기(unit.cd)와 일반 공격 피해는 변경하지 않는다.
+  e.reversed=true;e.timeDirection=-1;
  }
  if(type==="freeze")e.freezeUntil=performance.now()+(600+rLevel("freeze")*100+(stage-1)*150);
  if(e.hp<=0)removeEnemy(e,"killed");
@@ -1246,7 +1247,7 @@ function tick(dt){
  });
  enemies.slice().forEach(e=>{
   const nowTime=performance.now(),frozen=nowTime<e.freezeUntil,flow=nowTime<e.flowUntil?e.flow:1;
-  if(nowTime>=e.reverseUntil)e.timeDirection=1;
+  // 역행 상태는 적이 살아 있는 동안 해제하지 않는다.
   e.timeGauge+=dt*1.6*flow*e.timeDirection;
   if(!frozen)e.progress+=dt*(.43+wave*.006);
   if(e.timeGauge<=0||e.timeGauge>=100){removeEnemy(e,"killed");return}
