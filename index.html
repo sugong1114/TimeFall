@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090d1a">
+<meta name="theme-color" content="#e8dfcb">
 <title>TIMEFALL — When Time Collapses</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -51,8 +51,10 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .enemy.frozen .enemy-body{filter:hue-rotate(145deg) brightness(1.4);box-shadow:0 0 20px #78efff}
 .enemy-bar{position:absolute;left:-8px;right:-8px;top:-8px;height:3px;background:#28354b;border-radius:9px;overflow:hidden}
 .enemy-bar i{display:block;height:100%;background:#ff7187;width:100%}
-.enemy-time{position:absolute;left:-8px;right:-8px;bottom:-7px;height:2px;background:#263a50}
-.enemy-time i{display:block;height:100%;background:#6de4e9;width:100%}
+.enemy-time{position:absolute;left:-8px;right:-8px;bottom:-7px;height:3px;background:linear-gradient(90deg,#bca3ff 0 49%,#a99a7f 49% 51%,#6b9b91 51% 100%);border-radius:4px;overflow:visible}
+.enemy-time:after{content:"";position:absolute;left:50%;top:-2px;height:7px;border-left:1px solid #f4ead5;opacity:.9}
+.enemy-time i{position:absolute;left:50%;top:0;display:block;height:100%;width:0;background:#6b9b91;border-radius:3px;transition:width .08s linear}
+.enemy.time-reversed .enemy-time i{left:auto;right:50%;background:#9a83bd}
 .shot{position:absolute;width:6px;height:6px;border-radius:50%;z-index:6;pointer-events:none;box-shadow:0 0 12px 4px currentColor;animation:shot .22s ease-out forwards}
 @keyframes shot{from{opacity:1;transform:scale(1)}to{opacity:.15;transform:scale(.2)}}
 .arena-caption{position:absolute;left:16px;bottom:13px;color:#627d9f;font-size:9px;letter-spacing:.12em;z-index:2}
@@ -499,6 +501,37 @@ body.is-battle .battle-layout{height:100%}
 .board-slot.dragging{opacity:.35;outline:2px solid #7de7ed;outline-offset:2px}
 .board-slot.drag-over{border:2px solid #8bf0c0!important;box-shadow:0 0 18px #72e6b755!important;transform:scale(1.03)}
 .drag-ghost{position:fixed;z-index:9999;left:0;top:0;pointer-events:none;opacity:.88;transform:translate(-50%,-50%) scale(1.08);width:clamp(44px,9vw,74px);height:clamp(44px,9vw,74px);box-shadow:0 12px 35px #000a}
+
+/* Warm ivory + muted brown visual theme */
+:root{color-scheme:light;--bg:#e9e0cf;--panel:#f4eddf;--panel2:#e8ddc9;--line:#c9b99f;--text:#44372c;--muted:#887966;--cyan:#78958b;--gold:#b18a52;--red:#b96f62;--green:#77977b}
+body{background:radial-gradient(ellipse at 50% -20%,#fffaf0 0%,#e9dfcc 52%,#d9cbb5 100%);color:#493b2f}
+.panel,.deploy-panel{background:linear-gradient(155deg,#faf5e9f2,#e9dfcef5);border-color:#cbbba1;box-shadow:0 12px 32px #69543a18}
+.lobby-topbar{background:linear-gradient(180deg,#e8decb 75%,#e8decb00)}
+.profile-chip,.currency-chip,.resource,.nav,.nav button.active,.main-lobby-card,.lobby-link,.deck-preview,.deck-choice,.deploy-panel,.battle-hud>div,.board-slot,.board-slot.empty,.stat,.record-card,.research-detail,.tree-scroll,.node,.modal-card,.menu-card,.shop-card,.event-card{color:#4c3d30;background-color:#f3ecdf;border-color:#cdbda4}
+.nav{background:#ded1bc;border-color:#c4b398}.nav button{color:#766550}.nav button.active{background:#b9a487;color:#fffaf0;box-shadow:inset 0 0 0 1px #a28c6d}
+.brand-mark{border-color:#a58b68;color:#765b3d;background:linear-gradient(145deg,#e9ddc8,#cdbb9e);box-shadow:0 0 20px #98764a22}
+.resource,.currency-chip{background:#f7f1e6;border-color:#d1c2aa;color:#6b5945}.resource b,.currency-chip b{color:#493b2f}
+.panel-head,.section-heading,.lobby-season-row{color:#574633}
+.lobby-hero,.lobby-home{background:radial-gradient(ellipse at 50% 35%,#fff9ed 0%,#eee4d2 52%,#dfd1ba 100%);border-color:#c5b293}
+.lobby-stars{opacity:.25}.lobby-kicker,.lobby-subtitle,.lobby-description,.lobby-copy,.lobby-foot{color:#87745d}
+.lobby-play,.btn.primary{background:linear-gradient(100deg,#9b7953,#786047);border-color:#8a6d4d;color:#fff8eb;box-shadow:0 5px 16px #80634524}
+.btn,.btn.subtle{background:#e8ddca;border-color:#c2ae91;color:#594631}.btn:disabled{opacity:.48}
+.lobby-link{background:#f7f1e6;border-color:#cdbb9f;color:#55432f}.lobby-link span{color:#987b56}
+.deck-preview,.deploy-panel,.record-card,.research-detail{background:linear-gradient(150deg,#f8f2e7,#e9dfcf);border-color:#cdbda4}
+.deck-choice{background:#eee5d6;border-color:#cdbb9f;color:#5a4834}.deck-choice.chosen{background:#d8c8ae;border-color:#9b805c}
+.board-slot{background:linear-gradient(150deg,#f7f1e6,#e8dece);border-color:#cbb99d}.board-slot.empty{background:#eee6d8;color:#9b8a73}.board-slot.selected{background:linear-gradient(150deg,#e7d7b8,#d8c7a7);border-color:#a88958}
+.lane-key,.board-guidance,.fusion-note,.board-slot small{color:#88765f}
+.track.lane-track{background:linear-gradient(90deg,#d6c7adbb,#c5b495aa);border-color:#ad9979}.track.lane-track:before{border-color:#947d5d88}
+.core-orb{border-color:#a58b64;background:radial-gradient(circle,#fff6dc 0%,#b9a078 26%,#796347 68%,#4b3d2d 100%);box-shadow:0 0 18px #9c7b4c55,0 0 42px #9c7b4c22}.core span{color:#806744}
+.tower-base{border-color:#b29d7d;background:linear-gradient(180deg,#c9b797,#8b7555)}.tower-name,.tower-stage{color:#78664f}
+.enemy-time{background:linear-gradient(90deg,#bca3ff 0 49%,#9c8a6c 49% 51%,#78958b 51% 100%)}
+.wave-toast{color:#65523b;background:#f6efe2e8;border-color:#c7b596}
+.meter-row,.meter-row b,.side h3{color:#685640}.bar{background:#d7cbb8}.hp-fill{background:linear-gradient(90deg,#b96f62,#d69a78)}.progress-fill{background:linear-gradient(90deg,#78958b,#a9bba0)}
+.log{border-color:#d1c2aa}.log-item{color:#75634d;border-color:#a58b68}.log-item.good{border-color:#78977d}.log-item.warn{border-color:#b18a52}.log-item.bad{border-color:#b96f62}
+.tree-scroll{background:radial-gradient(ellipse at 50% 0%,#f5eddf,#e6dac6 70%);border-color:#cdbda4}.edge{stroke:#b6a184}.edge.lit{stroke:#78958b;filter:drop-shadow(0 0 3px #78958b55)}.node{background:#f5eee2;color:#55432f;border-color:#c8b698;box-shadow:0 5px 14px #6a52331c}.node .node-icon{border-color:#a58b68;color:#78958b}.node small{color:#8a775f}.node.unlocked{border-color:#829b83}.node.available{border-color:#b18a52}.node.maxed{background:#e2eadb;border-color:#8ca58a}.node.root{background:linear-gradient(145deg,#d7c5a8,#b39b78);border-color:#9b805c;color:#fff9ee}
+#gameOver{background:#e8decbeb}.gameover-box h2{color:#58432e}.gameover-box p{color:#806d55}
+input,select,textarea{background:#fbf7ee!important;color:#4b3b2d!important;border-color:#c8b698!important}
+@media(max-width:620px){.lobby-topbar{background:linear-gradient(180deg,#e8decb 75%,#e8decb00)}}
 </style>
 </head>
 <body>
@@ -762,7 +795,7 @@ const research={
  pierce:{name:"관통 연구",desc:"모든 펄서의 직접 피해가 단계마다 1 추가돼.",parent:"attack",max:10,cost:35,level:0},
  basic:{name:"기본 펄서",desc:"기본 펄서의 시간 감소량이 단계마다 2 증가해.",parent:"time",max:10,cost:25,level:0},
  accel:{name:"가속 펄서",desc:"가속 펄서의 시간 흐름 배율이 단계마다 0.05배 증가해.",parent:"time",max:10,cost:25,level:0},
- reverse:{name:"역행 펄서",desc:"역행 펄서의 후퇴 거리가 단계마다 6 증가해.",parent:"time",max:10,cost:25,level:0},
+ reverse:{name:"역행 펄서",desc:"역행 방향 지속 시간이 단계마다 0.3초 증가해.",parent:"time",max:10,cost:25,level:0},
  freeze:{name:"정지 펄서",desc:"정지 펄서의 이동 정지 시간이 단계마다 0.1초 증가해. 적의 시간은 계속 흘러.",parent:"time",max:10,cost:25,level:0},
  collapse:{name:"붕괴 펄서",desc:"붕괴 펄서의 HP 피해가 단계마다 2 증가해. 붕괴 펄서 처치 보상은 1.5배야.",parent:"time",max:10,cost:30,level:0},
  loot:{name:"전리품 탐색",desc:"적 처치 보상이 단계마다 5% 증가해.",parent:"economy",max:10,cost:30,level:0},
@@ -1040,7 +1073,9 @@ function updateEnemyVisual(e){
  e.el.style.left=((p.c+.5)/7*100)+"%";e.el.style.top=((p.r+.5)/4*100)+"%";
  e.el.classList.toggle("frozen",performance.now()<e.freezeUntil);
  e.el.querySelector(".enemy-bar i").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
- e.el.querySelector(".enemy-time i").style.width=Math.max(0,e.time/e.baseTime*100)+"%";
+ const gaugeFill=Math.min(50,Math.abs(e.timeGauge-50))*2;
+ const timeFill=e.el.querySelector(".enemy-time i");timeFill.style.width=gaugeFill+"%";
+ e.el.classList.toggle("time-reversed",e.timeDirection<0);
 }
 function makeEnemy(){
  spawnedThisWave++;const path=PATH_SOLO;
@@ -1048,7 +1083,7 @@ function makeEnemy(){
  const el=document.createElement("div");el.className="enemy";
  el.innerHTML='<div class="enemy-bar"><i></i></div><div class="enemy-body">⌁</div><div class="enemy-time"><i></i></div>';
  $("enemyLayer").appendChild(el);
- const e={id:Date.now()+Math.random(),path:path,progress:0,hp:maxHp,maxHp:maxHp,time:125+wave*8,baseTime:125+wave*8,hits:0,need:requiredHits(wave),flow:1,flowUntil:0,freezeUntil:0,lastHit:"basic",reverseHit:false,el:el};
+ const e={id:Date.now()+Math.random(),path:path,progress:0,hp:maxHp,maxHp:maxHp,timeGauge:50,hits:0,need:requiredHits(wave),flow:1,flowUntil:0,freezeUntil:0,timeDirection:1,reverseUntil:0,lastHit:"basic",el:el};
  enemies.push(e);updateEnemyVisual(e);
 }
 function removeEnemy(e,reason){
@@ -1082,16 +1117,15 @@ function spawnProjectile(unit,e){
 }
 function fire(unit,e){
  if(!enemies.includes(e)||e.hp<=0)return;
- if(unit.type==="reverse"&&e.reverseHit)return;
  const type=unit.type,stage=unit.stage,base=types[type];
  let direct=base.damage*Math.max(.25,1-(stage-1)*.06);
  direct=direct*(1+rLevel("damage")*.05)+rLevel("pierce");
  if(type==="collapse")direct+=rLevel("collapse")*2;
  spawnProjectile(unit,e);e.hp-=direct;e.hits++;e.lastHit=type;
- if(type==="basic")e.time-=4+rLevel("basic")*2+(stage-1)*1.5;
+ if(type==="basic")e.timeGauge=Math.min(100,e.timeGauge+(4+rLevel("basic")*2+(stage-1)*1.5)*.4);
  if(type==="accel"){e.flow=1.2+rLevel("accel")*.05+(stage-1)*.1;e.flowUntil=performance.now()+2400}
  if(type==="reverse"){
-  e.reverseHit=true;e.progress=Math.max(0,e.progress-(1+rLevel("reverse")*.3+(stage-1)*.25));e.time+=4+(stage-1)*2;
+  e.timeDirection=-1;e.reverseUntil=performance.now()+2400+rLevel("reverse")*300+(stage-1)*350;
  }
  if(type==="freeze")e.freezeUntil=performance.now()+(600+rLevel("freeze")*100+(stage-1)*150);
  if(e.hp<=0)removeEnemy(e,"killed");
@@ -1142,7 +1176,7 @@ function tick(dt){
  units.slice().forEach(unit=>{
   unit.cd-=dt;const interval=Math.max(.25,types[unit.type].interval-rLevel("speed")*.005);
   if(unit.cd<=0){
-   const candidates=enemies.filter(e=>(unit.type!=="reverse"||!e.reverseHit)&&distanceToUnit(unit,e)<=3.35);
+   const candidates=enemies.filter(e=>distanceToUnit(unit,e)<=3.35);
    candidates.sort((a,b)=>b.progress-a.progress);
    const target=candidates[0];
    if(target){fire(unit,target);unit.cd=interval}else unit.cd=.08;
@@ -1150,8 +1184,10 @@ function tick(dt){
  });
  enemies.slice().forEach(e=>{
   const nowTime=performance.now(),frozen=nowTime<e.freezeUntil,flow=nowTime<e.flowUntil?e.flow:1;
-  e.time-=dt*4*flow;if(!frozen)e.progress+=dt*(.43+wave*.006);
-  if(e.time<=0){removeEnemy(e,"killed");return}
+  if(nowTime>=e.reverseUntil)e.timeDirection=1;
+  e.timeGauge+=dt*1.6*flow*e.timeDirection;
+  if(!frozen)e.progress+=dt*(.43+wave*.006);
+  if(e.timeGauge<=0||e.timeGauge>=100){removeEnemy(e,"killed");return}
   if(e.progress>=e.path.length-1){removeEnemy(e,"escaped");return}
   updateEnemyVisual(e);
  });
