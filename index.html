@@ -968,7 +968,7 @@ let deck=["basic","accel","reverse","freeze"];
 let gameEnded=false,selectedResearch=null,speed=1;
 let toastTimer=0,last=performance.now(),saveClock=0;
 let authUser=null,authProfile=null,authMode="login";
- let onlineMode="coop",onlineRoom=null,onlineChannel=null,onlinePollTimer=null,onlineConnecting=false,onlineBattleStarted=false;
+ let onlineMode="coop",onlineRoom=null,onlineChannel=null,onlinePollTimer=null,onlineConnecting=false,onlineBattleStarted=false,remoteOpponentUnits=[];
 
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("timefall-save")||"{}")}catch(e){return {}}})();
 if(saved.shards!=null)shards=saved.shards;
@@ -1080,7 +1080,7 @@ function emptySlots(){return Array.from({length:MAX_SLOTS},(_,i)=>i).filter(i=>!
 function unitAt(slot){return units.find(u=>u.slot===slot)}
 function isPathCell(r,c){return PATH_KEYS.has(r+","+c)}
 function isOpponentCell(r,c){return OPPONENT_KEYS.has(r+","+c)}
-function renderBoard(){
+function renderBoard(syncOpponent=true){
  const grid=$("boardGrid");grid.innerHTML="";
  const glow={basic:"#72e4ed",accel:"#ffc76e",reverse:"#bca3ff",freeze:"#88caff",collapse:"#ff8294"};
  for(let r=0;r<BOARD_ROWS;r++)for(let c=0;c<BOARD_COLS;c++){
@@ -1096,7 +1096,13 @@ function renderBoard(){
   }else if(isOpponentCell(r,c)){
    const cell=document.createElement("div");
    cell.className="board-slot opponent-slot";
-   cell.innerHTML='<span class="opponent-mark">◆</span><b>상대</b><small>대기 슬롯</small>';
+   const opponentSlot=OPPONENT_CELLS.findIndex(p=>p.r===r&&p.c===c);
+   const opponentUnit=remoteOpponentUnits.find(u=>u.slot===opponentSlot);
+   if(opponentUnit&&types[opponentUnit.type]){
+    cell.classList.add("occupied",types[opponentUnit.type].cls);
+    cell.style.setProperty("--glow",glow[opponentUnit.type]);
+    cell.innerHTML='<span class="stage-chip">◆ '+Math.max(1,Number(opponentUnit.stage)||1)+'</span><span class="unit-icon">'+pulsarArt(opponentUnit.type)+'</span><b>'+types[opponentUnit.type].name+'</b>';
+   }else cell.innerHTML='<span class="opponent-mark">◇</span><b>상대</b><small>펄서 대기</small>';
    grid.appendChild(cell);
   }else{
    const slot=SLOT_INDEX.get(key),u=unitAt(slot),cell=document.createElement("button");cell.type="button";
@@ -1112,6 +1118,17 @@ function renderBoard(){
  $("unitCountStat").textContent=units.length+" / "+MAX_SLOTS;
  $("selectionInfo").textContent="같은 종류 · 같은 단계로 드래그";
  $("summonBtn").disabled=energy<50||emptySlots().length===0||gameEnded;
+ if(syncOpponent)publishOpponentBoard();
+}
+function publishOpponentBoard(){
+ if(!onlineChannel||!onlineBattleStarted)return;
+ const payload={units:units.map(u=>({slot:u.slot,type:u.type,stage:u.stage}))};
+ onlineChannel.send({type:"broadcast",event:"board",payload}).catch(error=>console.warn("Opponent board sync:",error));
+}
+function receiveOpponentBoard(payload){
+ if(!payload||!Array.isArray(payload.units))return;
+ remoteOpponentUnits=payload.units.filter(u=>Number.isInteger(u.slot)&&u.slot>=0&&u.slot<MAX_SLOTS&&PULSAR_ORDER.includes(u.type)).map(u=>({slot:u.slot,type:u.type,stage:Math.max(1,Number(u.stage)||1)}));
+ renderBoard(false);
 }
 function beginUnitDrag(event,slot){
  const unit=unitAt(slot);
@@ -1444,10 +1461,12 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
  function startOnlineBattle(room){
   if(onlineBattleStarted||!room||!room.guest_id)return;
   onlineBattleStarted=true;
+  remoteOpponentUnits=[];
   if(onlinePollTimer){clearInterval(onlinePollTimer);onlinePollTimer=null}
   setOnlineStatus("매칭 완료","두 플레이어 연결 완료 · 전투 화면으로 이동합니다.",true);
   restart();
-  log("온라인 방 연결 완료 · 전투 화면에 진입했습니다.","good");
+  publishOpponentBoard();
+  log("온라인 방 연결 완료 · 상대 펄서 동기화를 시작했습니다.","good");
   showScreen("battle");
  }
  async function connectOnlineRoom(room){
@@ -1461,10 +1480,12 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   onlineChannel
    .on("presence",{event:"sync"},renderOnlinePlayers)
    .on("broadcast",{event:"room" },()=>refreshOnlineRoom())
+   .on("broadcast",{event:"board"},message=>receiveOpponentBoard(message.payload))
    .subscribe(async status=>{
     if(status==="SUBSCRIBED"){
      await onlineChannel.track({userId:authUser.id,name:displayName(),mode:room.mode,onlineAt:new Date().toISOString()});
      renderOnlinePlayers();
+     publishOpponentBoard();
     }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
      setOnlineStatus("실시간 연결 실패","Supabase Realtime 연결을 확인해 줘.",false);
     }
