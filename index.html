@@ -653,6 +653,11 @@ body{letter-spacing:-.012em}.app{max-width:1320px;padding-top:clamp(10px,2.2vw,2
 .enemy.boss-boss .enemy-bar,.enemy.mega-boss .enemy-bar{height:5px;top:-9px}.enemy.boss-boss .enemy-time,.enemy.mega-boss .enemy-time{bottom:-8px;height:4px}
 @media(max-width:620px){.battle-tabs{margin:0 8px 7px;gap:5px}.battle-tab{min-height:38px;font-size:11px}.battle-tab-content{margin:0 8px 9px;padding:9px}.codex-list{grid-template-columns:1fr}.codex-card{padding:9px}.codex-icon{width:42px;height:42px}.board-slot .unit-icon{width:clamp(26px,8vw,37px);height:clamp(26px,8vw,37px)}.lobby-pulsar i{width:38px;height:38px}.enemy.boss-boss{width:38px;height:38px}.enemy.mega-boss{width:48px;height:48px}}
 
+/* Mode-specific board geometry is set from renderBoard(). */
+.unit-board::before,.unit-board::after{display:none!important}
+.board-grid{gap:3px}
+.path-cell.cross{background:linear-gradient(90deg,#dfcfb2,#c4ae87,#dfcfb2);border-color:#a98b61}
+.board-slot.opponent-slot{border-width:1px}
 /* Solo route N styling */
 .path-cell.solo-n-path{background:linear-gradient(145deg,#c5ac86,#9f8967);border-color:#8d7658;color:#fff6e4;box-shadow:inset 0 0 0 1px #fff4d055,0 0 9px #8e755733}
 .path-cell.solo-n-path span{font-size:clamp(10px,1.5vw,16px);font-weight:1000;text-shadow:0 1px 2px #59452c55}
@@ -794,14 +799,14 @@ body{letter-spacing:-.012em}.app{max-width:1320px;padding-top:clamp(10px,2.2vw,2
       </div>
       <section class="deploy-panel">
         <div class="deploy-head">
-          <div><div class="eyebrow">H ROUTE · 8 × 5 BOARD</div><div class="deploy-title">내 구역 펄서 배치 <span id="unitCount">0 / 12</span></div></div>
+          <div><div class="eyebrow">SOLO ROUTE · 4 × 7 BOARD</div><div class="deploy-title">내 구역 펄서 배치 <span id="unitCount">0 / 12</span></div></div>
           <div class="deploy-actions">
             
 
           </div>
         </div>
         <div class="board-guidance"><span>적은 위쪽 상대 구역에서 출발해 가운데 H자 경로를 따라 아래쪽 내 코어로 이동해.</span><span id="selectionInfo">드래그 합체</span></div>
-        <div class="zone-legend"><span class="zone-key opponent">● 위쪽 · 상대 구역</span><span class="zone-key path">━ 가운데 · H자 적 경로</span><span class="zone-key player">● 아래쪽 · 내 구역</span></div>
+        <div class="zone-legend"><span class="zone-key opponent">━ 소문자 n자 이동 경로</span><span class="zone-key player">● 가운데 · 내 설치 구역 3×5</span><span class="zone-key player">● 아래쪽 · 내 구역</span></div>
         <div class="board-shell">
           <div class="unit-board" id="unitBoard">
             <div class="board-grid" id="boardGrid"></div>
@@ -956,28 +961,43 @@ const research={
  freeze:{name:"정지 · 고정 강화",desc:"정지 펄서의 이동 정지 효과가 더 오래 지속돼.",parent:"core",max:5,cost:24,level:0},
  collapse:{name:"붕괴 · 파괴 증폭",desc:"붕괴 계열 펄서의 직접 피해가 증가해.",parent:"core",max:5,cost:28,level:0}
 };
-const BOARD_COLS=8,BOARD_ROWS=5;
-// H자 경로: 상대 쪽 오른쪽에서 출발해 중앙 가로길을 지나 내 코어 쪽 왼쪽으로 이동.
-const H_PATHS=[
- [{r:0,c:7},{r:1,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:1,c:0},{r:0,c:0}],
- [{r:4,c:7},{r:3,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:3,c:0},{r:4,c:0}]
-];
-// Solo-only lowercase n route with square corners: up, across, then down.
+const BOARD_COLS=7,SOLO_BOARD_ROWS=4,ONLINE_BOARD_ROWS=7;
+// Solo: original 4×7 square-corner route. The remaining inner area is exactly 3×5.
 const SOLO_PATH=[
- {r:2,c:0},{r:1,c:0},{r:0,c:0},
- {r:0,c:1},{r:0,c:2},{r:0,c:3},{r:0,c:4},{r:0,c:5},{r:0,c:6},{r:0,c:7},
- {r:1,c:7},{r:2,c:7}
+ {r:3,c:0},{r:2,c:0},{r:1,c:0},{r:0,c:0},
+ {r:0,c:1},{r:0,c:2},{r:0,c:3},{r:0,c:4},{r:0,c:5},{r:0,c:6},
+ {r:1,c:6},{r:2,c:6},{r:3,c:6}
 ];
 const SOLO_PATHS=[SOLO_PATH];
+// Online: 7×7 H route laid sideways. Top and bottom tracks are joined by the center column,
+// leaving a clean 3×5 placement area on each side.
+const H_PATHS=[
+ [
+  {r:0,c:0},{r:0,c:1},{r:0,c:2},{r:0,c:3},
+  {r:1,c:3},{r:2,c:3},{r:3,c:3},{r:4,c:3},{r:5,c:3},{r:6,c:3},
+  {r:6,c:4},{r:6,c:5},{r:6,c:6}
+ ],
+ [
+  {r:0,c:6},{r:0,c:5},{r:0,c:4},{r:0,c:3},
+  {r:1,c:3},{r:2,c:3},{r:3,c:3},{r:4,c:3},{r:5,c:3},{r:6,c:3},
+  {r:6,c:2},{r:6,c:1},{r:6,c:0}
+ ]
+];
 const H_PATH_KEYS=new Set(H_PATHS.flat().map(p=>p.r+","+p.c));
 const SOLO_PATH_KEYS=new Set(SOLO_PATH.map(p=>p.r+","+p.c));
 function activePaths(){return onlineBattleStarted?H_PATHS:SOLO_PATHS}
 function activePathKeys(){return onlineBattleStarted?H_PATH_KEYS:SOLO_PATH_KEYS}
-const OPPONENT_CELLS=Array.from({length:2},(_,r)=>Array.from({length:6},(_,i)=>({r,c:i+1}))).flat();
+function activeBoardRows(){return onlineBattleStarted?ONLINE_BOARD_ROWS:SOLO_BOARD_ROWS}
+const SOLO_PLACEMENT_CELLS=Array.from({length:3},(_,r)=>Array.from({length:5},(_,c)=>({r:r+1,c:c+1}))).flat();
+const ONLINE_PLACEMENT_CELLS=Array.from({length:5},(_,r)=>Array.from({length:3},(_,c)=>({r:r+1,c}))).flat();
+const OPPONENT_CELLS=Array.from({length:5},(_,r)=>Array.from({length:3},(_,c)=>({r:r+1,c:c+4}))).flat();
 const OPPONENT_KEYS=new Set(OPPONENT_CELLS.map(p=>p.r+","+p.c));
-const PLACEMENT_CELLS=Array.from({length:2},(_,i)=>Array.from({length:6},(_,c)=>({r:i+3,c:c+1}))).flat();
-const SLOT_INDEX=new Map(PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
-const MAX_SLOTS=PLACEMENT_CELLS.length; // 12 deployment cells in the player's territory
+const OPPONENT_SLOT_INDEX=new Map(OPPONENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
+const SOLO_SLOT_INDEX=new Map(SOLO_PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
+const ONLINE_SLOT_INDEX=new Map(ONLINE_PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
+function activePlacementCells(){return onlineBattleStarted?ONLINE_PLACEMENT_CELLS:SOLO_PLACEMENT_CELLS}
+function activeSlotIndex(){return onlineBattleStarted?ONLINE_SLOT_INDEX:SOLO_SLOT_INDEX}
+const MAX_SLOTS=15; // 3×5 deployment area for solo and for each online player
 const MAX_CORE_HP=1000;
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnTotal=0,spawnClock=0,spawnedThisWave=0,hp=MAX_CORE_HP;
 let shards=80,rp=60,energy=250,kills=0,totalKills=0,recordWave=0;
@@ -1109,40 +1129,45 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(refreshAuth,0);
 });
 
-function slotCoords(slot){return PLACEMENT_CELLS[slot]||{r:0,c:0}}
+function slotCoords(slot){return activePlacementCells()[slot]||{r:0,c:0}}
 function emptySlots(){return Array.from({length:MAX_SLOTS},(_,i)=>i).filter(i=>!units.some(u=>u.slot===i))}
 function unitAt(slot){return units.find(u=>u.slot===slot)}
 function isPathCell(r,c){return activePathKeys().has(r+","+c)}
 function isOpponentCell(r,c){return onlineBattleStarted&&OPPONENT_KEYS.has(r+","+c)}
 function unitRankLabel(unit){return unit.star>0?"★"+unit.star:unit.stage+"단계"}
 function renderBoard(syncOpponent=true){
- const grid=$("boardGrid");grid.innerHTML="";
+ const grid=$("boardGrid"),board=$("unitBoard"),rows=activeBoardRows(),slotIndex=activeSlotIndex();
+ grid.innerHTML="";
+ grid.style.gridTemplateColumns="repeat("+BOARD_COLS+",minmax(0,1fr))";
+ grid.style.gridTemplateRows="repeat("+rows+",minmax(0,1fr))";
+ board.style.aspectRatio=BOARD_COLS+" / "+rows;
+ board.style.width="min(100%,calc((100svh - 220px)*"+(BOARD_COLS/rows)+"),640px)";
+ board.classList.toggle("online-layout",onlineBattleStarted);
  const glow=Object.fromEntries(Object.entries(types).map(([id,t])=>[id,t.color]));
- for(let r=0;r<BOARD_ROWS;r++)for(let c=0;c<BOARD_COLS;c++){
+ for(let r=0;r<rows;r++)for(let c=0;c<BOARD_COLS;c++){
   const key=r+","+c;
   if(isPathCell(r,c)){
    const cell=document.createElement("div");cell.className="path-cell";
    if(onlineBattleStarted){
-    if(r===2)cell.classList.add("cross");
-    if(c===7&&(r===0||r===4))cell.classList.add("route-start");
-    if(c===0&&(r===0||r===4))cell.classList.add("route-end");
-    cell.innerHTML=r===2?"<span>↔</span>":"<span>⋮</span>";
+    if(r===0||r===6)cell.classList.add("cross");
+    if((r===0&&(c===0||c===6)))cell.classList.add("route-start");
+    if((r===6&&(c===0||c===6)))cell.classList.add("route-end");
+    const arrow=r===0?(c<3?"→":"←"):r===6?(c<3?"←":"→"):"↓";
+    cell.innerHTML="<span>"+arrow+"</span>";
    }else{
     cell.classList.add("solo-n-path");
-    if(r===2&&c===0)cell.classList.add("route-start");
-    if(r===2&&c===7)cell.classList.add("route-end");
+    if(r===3&&c===0)cell.classList.add("route-start");
+    if(r===3&&c===6)cell.classList.add("route-end");
     const pathIndex=SOLO_PATH.findIndex(p=>p.r===r&&p.c===c);
     const nextPoint=SOLO_PATH[pathIndex+1];
     const dr=nextPoint?nextPoint.r-r:0,dc=nextPoint?nextPoint.c-c:0;
     const arrow=dc===0?(dr<0?"↑":"↓"):dr===0?"→":dr>0?"↘":"↗";
-    cell.innerHTML='<span>'+arrow+'</span>';
+    cell.innerHTML="<span>"+arrow+"</span>";
    }
    grid.appendChild(cell);
-  }else if(!onlineBattleStarted&&r<3){
-   const cell=document.createElement("div");cell.className="solo-field-cell";grid.appendChild(cell);
-  }else if(isOpponentCell(r,c)){
+  }else if(onlineBattleStarted&&isOpponentCell(r,c)){
    const cell=document.createElement("div");cell.className="board-slot opponent-slot";
-   const i=OPPONENT_CELLS.findIndex(p=>p.r===r&&p.c===c),op=remoteOpponentUnits.find(u=>u.slot===i);
+   const i=OPPONENT_SLOT_INDEX.get(key),op=remoteOpponentUnits.find(u=>u.slot===i);
    if(op&&types[op.type]){
     cell.classList.add("occupied",types[op.type].cls);cell.style.setProperty("--glow",glow[op.type]);
     const badge=op.star>0?"★"+op.star:Math.max(1,Number(op.stage)||1)+"단계";
@@ -1150,7 +1175,11 @@ function renderBoard(syncOpponent=true){
    }else cell.innerHTML='<span class="opponent-mark">◇</span><b>상대</b><small>펄서 대기</small>';
    grid.appendChild(cell);
   }else{
-   const slot=SLOT_INDEX.get(key),u=unitAt(slot),cell=document.createElement("button");cell.type="button";
+   const slot=slotIndex.get(key);
+   if(slot===undefined){
+    const cell=document.createElement("div");cell.className="solo-field-cell";grid.appendChild(cell);continue;
+   }
+   const u=unitAt(slot),cell=document.createElement("button");cell.type="button";
    cell.className="board-slot player-zone "+(u?"occupied "+types[u.type].cls:"empty");cell.dataset.slot=String(slot);
    if(u)cell.style.setProperty("--glow",glow[u.type]);
    if(u)cell.innerHTML='<span class="stage-chip">'+unitRankLabel(u)+'</span><span class="unit-icon">'+pulsarArt(u.type)+'</span><b>'+types[u.type].name+'</b>';
@@ -1160,18 +1189,20 @@ function renderBoard(syncOpponent=true){
  }
  $("unitCount").textContent=units.length+" / "+MAX_SLOTS;$("unitCountStat").textContent=units.length+" / "+MAX_SLOTS;
  $("selectionInfo").textContent="펄서를 탭해 선택하거나 강화 탭에서 선택";
+ const boardTitle=document.querySelector(".deploy-panel .eyebrow");
+ if(boardTitle)boardTitle.textContent=onlineBattleStarted?"H ROUTE · 7 × 7 BOARD":"SOLO ROUTE · 4 × 7 BOARD";
  const legend=document.querySelector(".zone-legend");
  if(legend)legend.innerHTML=onlineBattleStarted
-  ?'<span class="zone-key opponent">● 위쪽 · 상대 구역</span><span class="zone-key path">━ 가운데 · H자 적 경로</span><span class="zone-key player">● 아래쪽 · 내 구역</span>'
-  :'<span class="zone-key path">━ N자 적 이동 경로</span><span class="zone-key player">● 아래쪽 · 내 펄서 배치 구역</span>';
+  ?'<span class="zone-key player">● 왼쪽 · 내 구역 3×5</span><span class="zone-key path">━ 가운데 · H자 경로</span><span class="zone-key opponent">● 오른쪽 · 상대 구역 3×5</span>'
+  :'<span class="zone-key path">━ 소문자 n자 이동 경로</span><span class="zone-key player">● 가운데 · 내 설치 구역 3×5</span>';
  const guidance=document.querySelector(".board-guidance span:first-child");
  if(guidance)guidance.textContent=onlineBattleStarted
-  ?"적은 상대 구역에서 출발해 가운데 H자 경로를 따라 이동해."
-  :"적은 왼쪽 아래에서 시작해 N자 경로를 따라 오른쪽 위 코어로 이동해.";
+  ?"상단 양끝에서 시작한 적이 가운데 H자 경로를 따라 아래쪽으로 이동해."
+  :"적은 왼쪽 아래에서 올라가 위쪽을 지나 오른쪽 아래로 이동해.";
  const note=document.querySelector(".fusion-note");
  if(note)note.textContent=onlineBattleStarted
-  ?"아래쪽 내 구역 12칸에 펄서를 배치해. 위쪽은 상대 구역이고 가운데는 H자 경로야."
-  :"N자 경로를 따라 적이 이동해. 아래쪽 내 구역 12칸에 펄서를 배치할 수 있어.";
+  ?"왼쪽 3×5 구역에 내 펄서를 배치해. 오른쪽 3×5 구역에는 상대 펄서가 표시돼."
+  :"4×7 보드 가운데 3×5 구역이 펄서 설치 공간이야.";
  if($("summonBtn"))$("summonBtn").disabled=energy<50||emptySlots().length===0||gameEnded;
  if(syncOpponent)publishOpponentBoard();renderBattleTab();
 }
@@ -1335,7 +1366,7 @@ function interpolatePath(e){
 }
 function updateEnemyVisual(e){
  const p=interpolatePath(e);
- e.el.style.left=((p.c+.5)/BOARD_COLS*100)+"%";e.el.style.top=((p.r+.5)/BOARD_ROWS*100)+"%";
+ e.el.style.left=((p.c+.5)/BOARD_COLS*100)+"%";e.el.style.top=((p.r+.5)/activeBoardRows()*100)+"%";
  e.el.classList.toggle("frozen",performance.now()<e.freezeUntil);
  e.el.querySelector(".enemy-bar i").style.width=Math.max(0,e.hp/e.maxHp*100)+"%";
  const gaugeFill=Math.min(50,Math.abs(e.timeGauge-50))*2;
@@ -1615,7 +1646,7 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
  }
 
 $("modeSolo").addEventListener("click",()=>{
- onlineBattleStarted=false;remoteOpponentUnits=[];
+ onlineBattleStarted=false;remoteOpponentUnits=[];renderBoard();
  $("modeSolo").classList.add("selected");$("modeCoop").classList.remove("selected");$("modeArena").classList.remove("selected");
  $("enterBattle").innerHTML='솔로 전투 시작 <span>▶</span>';
 });
