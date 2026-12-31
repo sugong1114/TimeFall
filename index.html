@@ -948,7 +948,7 @@ const research={
  freeze:{name:"정지 · 고정 강화",desc:"정지 펄서의 이동 정지 효과가 더 오래 지속돼.",parent:"core",max:5,cost:24,level:0},
  collapse:{name:"붕괴 · 파괴 증폭",desc:"붕괴 계열 펄서의 직접 피해가 증가해.",parent:"core",max:5,cost:28,level:0}
 };
-const BOARD_COLS=8const BOARD_COLS=8,BOARD_ROWS=5;
+const BOARD_COLS=8,BOARD_ROWS=5;
 // H자 경로: 상대 쪽 오른쪽에서 출발해 중앙 가로길을 지나 내 코어 쪽 왼쪽으로 이동.
 const H_PATHS=[
  [{r:0,c:7},{r:1,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:1,c:0},{r:0,c:0}],
@@ -1248,7 +1248,7 @@ function updateStats(){
  $("phaseLabel").textContent=gameEnded?"CORE LOST":waveActive?(paused?"PAUSED":"DEFENDING"):autoWaveCountdown>0?("다음 웨이브 "+Math.ceil(autoWaveCountdown)+"초"):"READY";
  $("battleHp").textContent=Math.max(0,Math.floor(hp));$("battleHpBar").style.width=Math.max(0,hp/MAX_CORE_HP*100)+"%";
  $("battleWave").textContent=wave;$("battleKills").textContent=kills;$("battleEnergy").textContent=Math.floor(energy);
- if($("summonBtn"))$("summonBtn").disabled=energy<50||emptySlots().length===0||gameEnded;renderBattleTab();
+ if($("summonBtn"))$("summonBtn").disabled=energy<50||emptySlots().length===0||gameEnded;
 }
 function setBattleTab(tab){
  if(!["summon","upgrade","codex"].includes(tab))return;activeBattleTab=tab;
@@ -1282,7 +1282,7 @@ function renderUpgradePanel(){
 }
 function upgradeSelectedUnit(){const u=unitAt(selectedUnitSlot),p=findUpgradePartner(u);if(u&&p)mergeUnits(u.slot,p.slot)}
 function renderCodexScreen(){renderCodexInto("lobbyCodexList")}
-function interpolatePath(e){function interpolatePath(e){
+function interpolatePath(e){
  const path=e.path,max=path.length-1,progress=Math.max(0,Math.min(max,e.progress));
  const index=Math.min(max-1,Math.floor(progress)),fraction=progress-index;
  const a=path[index],b=path[Math.min(max,index+1)];
@@ -1393,7 +1393,7 @@ function tick(dt,realDt=dt){
   const frozen=performance.now()<e.freezeUntil,flow=performance.now()<e.flowUntil?e.flow:1;
   e.timeGauge+=dt*1.6*flow*e.timeDirection*(e.timeDirection<0?e.reversePower:1);
   const speedNow=.4+wave*.004+Math.floor(wave/10)*.025;
-  if(!frozen)e.progress+=dt*speedNow*(e.bossKind==="mega"?.68:e.bossKind==="boss"?.78:1);
+  if(!frozen)e.progress+=dt*speedNow*(e.bossKind==="mega" ? 0.68 : e.bossKind==="boss" ? 0.78 : 1);
   if(e.timeGauge<=0||e.timeGauge>=100){removeEnemy(e,"killed");return}
   if(e.progress>=e.path.length-1){removeEnemy(e,"escaped");return}updateEnemyVisual(e);
  });
