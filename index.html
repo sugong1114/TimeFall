@@ -596,7 +596,7 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
 /* H-route battlefield and clearly separated player territories */
 .unit-board{aspect-ratio:8 / 5;width:min(100%,calc((100svh - 220px)*1.6),640px)}
 .board-grid{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}
-.unit-board::after{content:"";position:absolute;z-index:4;pointer-events:none;top:0;bottom:0;left:50%;border-left:2px dashed #a98a61;opacity:.72}
+.unit-board::before,.unit-board::after{content:"";position:absolute;z-index:4;pointer-events:none;left:0;right:0;border-top:2px dashed #a98a61;opacity:.9}.unit-board::before{top:40%}.unit-board::after{top:60%}
 .path-cell{background:linear-gradient(145deg,#d9c8a9,#bba681);border-color:#a9906b;color:#735d3e}
 .path-cell.cross{background:linear-gradient(90deg,#dfcfb2,#c4ae87,#dfcfb2);border-color:#a98b61}
 .path-cell.route-start{box-shadow:inset 0 0 0 2px #c78c65,0 0 8px #c78c6540}
@@ -618,6 +618,9 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
  .board-slot.opponent-slot b{font-size:5px}
  .board-slot.opponent-slot small{font-size:5px}
 }
+
+.build-version{position:fixed;left:12px;bottom:9px;z-index:1000;padding:5px 8px;border:1px solid #31445c;border-radius:7px;background:#07101edb;color:#8fa6c3;font:700 9px/1.2 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none;backdrop-filter:blur(6px)}
+@media(max-width:620px){.build-version{left:7px;bottom:6px;font-size:8px;padding:4px 6px}}
 </style>
 </head>
 <body>
@@ -760,8 +763,8 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
 
           </div>
         </div>
-        <div class="board-guidance"><span>적은 오른쪽 상대 구역에서 출발해 H자 경로를 따라 왼쪽 내 코어로 이동해.</span><span id="selectionInfo">드래그 합체</span></div>
-        <div class="zone-legend"><span class="zone-key player">● 내 구역 · 왼쪽</span><span class="zone-key path">━ 적 경로</span><span class="zone-key opponent">● 상대 구역 · 오른쪽</span></div>
+        <div class="board-guidance"><span>적은 위쪽 상대 구역에서 출발해 가운데 H자 경로를 따라 아래쪽 내 코어로 이동해.</span><span id="selectionInfo">드래그 합체</span></div>
+        <div class="zone-legend"><span class="zone-key opponent">● 위쪽 · 상대 구역</span><span class="zone-key path">━ 가운데 · H자 적 경로</span><span class="zone-key player">● 아래쪽 · 내 구역</span></div>
         <div class="board-shell">
           <div class="unit-board" id="unitBoard">
             <div class="board-grid" id="boardGrid"></div>
@@ -769,7 +772,7 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
             <div class="shot-overlay" id="shotLayer"></div>
           </div>
         </div>
-        <div class="fusion-note">내 구역 12칸에 펄서를 배치할 수 있어. 상대 구역은 상대의 배치 영역이야. 같은 종류·같은 단계끼리만 합체 가능.</div>
+        <div class="fusion-note">아래쪽 내 구역 12칸에 펄서를 배치할 수 있어. 위쪽은 상대 구역이야. 같은 종류·같은 단계끼리만 합체 가능.</div>
       </section>
       <div class="controls battle-controls">
         <button class="btn primary" id="startWave">웨이브 시작</button>
@@ -787,6 +790,7 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
     <div id="logList"><div class="log-item good">TIMEFALL 시작!</div></div>
   </aside>
 </div>
+<div class="build-version" aria-label="게임 업데이트 버전">TIMEFALL · UPDATE 2027.01.01</div>
 
 <div class="screen" id="researchScreen">
   <section class="panel">
@@ -938,9 +942,9 @@ const H_PATHS=[
 ];
 const PATH_CELLS=Array.from(new Map(H_PATHS.flat().map(p=>[p.r+","+p.c,p])).values());
 const PATH_KEYS=new Set(PATH_CELLS.map(p=>p.r+","+p.c));
-const OPPONENT_CELLS=Array.from({length:BOARD_ROWS},(_,r)=>Array.from({length:3},(_,i)=>({r,c:i+4}))).flat().filter(p=>p.r!==2);
+const OPPONENT_CELLS=Array.from({length:2},(_,r)=>Array.from({length:6},(_,i)=>({r,c:i+1}))).flat();
 const OPPONENT_KEYS=new Set(OPPONENT_CELLS.map(p=>p.r+","+p.c));
-const PLACEMENT_CELLS=Array.from({length:BOARD_ROWS},(_,r)=>Array.from({length:3},(_,c)=>({r,c:c+1}))).flat().filter(p=>p.r!==2);
+const PLACEMENT_CELLS=Array.from({length:2},(_,i)=>Array.from({length:6},(_,c)=>({r:i+3,c:c+1}))).flat();
 const SLOT_INDEX=new Map(PLACEMENT_CELLS.map((p,i)=>[p.r+","+p.c,i]));
 const MAX_SLOTS=PLACEMENT_CELLS.length; // 12 deployment cells in the player's territory
 let wave=0,waveActive=false,paused=false,spawnLeft=0,spawnClock=0,spawnedThisWave=0,hp=250;
