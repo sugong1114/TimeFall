@@ -962,11 +962,11 @@ const H_PATHS=[
  [{r:0,c:7},{r:1,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:1,c:0},{r:0,c:0}],
  [{r:4,c:7},{r:3,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:3,c:0},{r:4,c:0}]
 ];
-// Solo-only lowercase n route: lower-left → upper-left → rounded shoulder → lower-right.
+// Solo-only lowercase n route with square corners: up, across, then down.
 const SOLO_PATH=[
  {r:2,c:0},{r:1,c:0},{r:0,c:0},
- {r:0,c:1},{r:0,c:2},{r:0,c:3},
- {r:1,c:4},{r:1,c:5},{r:2,c:6},{r:2,c:7}
+ {r:0,c:1},{r:0,c:2},{r:0,c:3},{r:0,c:4},{r:0,c:5},{r:0,c:6},{r:0,c:7},
+ {r:1,c:7},{r:2,c:7}
 ];
 const SOLO_PATHS=[SOLO_PATH];
 const H_PATH_KEYS=new Set(H_PATHS.flat().map(p=>p.r+","+p.c));
