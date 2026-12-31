@@ -603,10 +603,10 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
 .path-cell.route-end{box-shadow:inset 0 0 0 2px #78977d,0 0 8px #78977d40}
 .board-slot.player-zone{background:linear-gradient(150deg,#f1f4e9,#dce8d8);border-color:#a9bea2}
 .board-slot.player-zone.empty{background:linear-gradient(150deg,#f4f6ed,#e3eadc);border-color:#b3c3a9}
-.board-slot.opponent-slot{pointer-events:none;user-select:none;background:repeating-linear-gradient(135deg,#f1e5dc,#f1e5dc 7px,#e8d8cc 7px,#e8d8cc 14px);border:1px dashed #c69c8b;color:#997a6b;opacity:.82;gap:2px}
-.board-slot.opponent-slot .opponent-mark{font-size:clamp(16px,3.3vw,25px);line-height:1;color:#b38475}
-.board-slot.opponent-slot b{font-size:clamp(6px,.9vw,8px);color:#896b5f}
-.board-slot.opponent-slot small{font-size:clamp(5px,.72vw,7px);color:#9b8074}
+.board-slot.opponent-slot{display:flex!important;visibility:visible!important;position:relative;z-index:2;pointer-events:none;user-select:none;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(145deg,#513b3b,#34272e)!important;border:2px solid #d18d7d!important;border-radius:7px;color:#fff1e9!important;opacity:1!important;gap:3px;box-shadow:inset 0 0 14px #ffb49a22,0 0 5px #d18d7d33}
+.board-slot.opponent-slot .opponent-mark{display:block;font-size:clamp(18px,3.8vw,28px);line-height:1;color:#ffd0b9!important;text-shadow:0 0 8px #ffb49a88}
+.board-slot.opponent-slot b{display:block;font-size:clamp(7px,1vw,10px);line-height:1.1;color:#fff1e9!important;white-space:nowrap}
+.board-slot.opponent-slot small{display:block;font-size:clamp(6px,.8vw,8px);line-height:1;color:#e7b8a8!important;white-space:nowrap}
 .zone-legend{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,22px);flex-wrap:wrap;margin:0 0 5px;font-size:8px;font-weight:800;letter-spacing:.04em}
 .zone-key{white-space:nowrap}
 .zone-key.player{color:#648363}
@@ -790,7 +790,7 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
     <div id="logList"><div class="log-item good">TIMEFALL 시작!</div></div>
   </aside>
 </div>
-<div class="build-version" aria-label="게임 업데이트 버전">TIMEFALL · UPDATE 2027.01.01</div>
+<div class="build-version" aria-label="게임 업데이트 버전">TIMEFALL · UPDATE 2027.01.01 · v0.0.2</div>
 
 <div class="screen" id="researchScreen">
   <section class="panel">
@@ -1096,7 +1096,7 @@ function renderBoard(){
   }else if(isOpponentCell(r,c)){
    const cell=document.createElement("div");
    cell.className="board-slot opponent-slot";
-   cell.innerHTML='<span class="opponent-mark">◇</span><b>상대 구역</b><small>배치 대기</small>';
+   cell.innerHTML='<span class="opponent-mark">◆</span><b>상대</b><small>대기 슬롯</small>';
    grid.appendChild(cell);
   }else{
    const slot=SLOT_INDEX.get(key),u=unitAt(slot),cell=document.createElement("button");cell.type="button";
