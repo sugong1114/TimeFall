@@ -964,7 +964,7 @@ let deck=["basic","accel","reverse","freeze"];
 let gameEnded=false,selectedResearch=null,speed=1;
 let toastTimer=0,last=performance.now(),saveClock=0;
 let authUser=null,authProfile=null,authMode="login";
- let onlineMode="coop",onlineRoom=null,onlineChannel=null,onlinePollTimer=null,onlineConnecting=false;
+ let onlineMode="coop",onlineRoom=null,onlineChannel=null,onlinePollTimer=null,onlineConnecting=false,onlineBattleStarted=false;
 
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("timefall-save")||"{}")}catch(e){return {}}})();
 if(saved.shards!=null)shards=saved.shards;
@@ -1437,6 +1437,15 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   $("onlineStatus").textContent=title;$("onlineStatusDetail").textContent=detail;
   $("onlineDot").classList.toggle("live",!!live);
  }
+ function startOnlineBattle(room){
+  if(onlineBattleStarted||!room||!room.guest_id)return;
+  onlineBattleStarted=true;
+  if(onlinePollTimer){clearInterval(onlinePollTimer);onlinePollTimer=null}
+  setOnlineStatus("매칭 완료","두 플레이어 연결 완료 · 전투 화면으로 이동합니다.",true);
+  restart();
+  log("온라인 방 연결 완료 · 전투 화면에 진입했습니다.","good");
+  showScreen("battle");
+ }
  async function connectOnlineRoom(room){
   onlineRoom=room;
   $("onlineRoomCode").textContent=room.room_code;
@@ -1458,6 +1467,7 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
    });
   if(onlinePollTimer)clearInterval(onlinePollTimer);
   onlinePollTimer=setInterval(refreshOnlineRoom,2500);
+  await refreshOnlineRoom();
  }
  async function refreshOnlineRoom(){
   if(!onlineRoom||!authUser)return;
@@ -1468,11 +1478,12 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   }
   onlineRoom=data;
   const ready=!!data.guest_id;
-  setOnlineStatus(ready?"상대 플레이어 연결됨":"상대 플레이어 찾는 중",
-   ready?"두 계정이 같은 온라인 방에 접속했어.":"상대가 참가할 때까지 기다리는 중이야.",ready);
+  if(ready){startOnlineBattle(data);return}
+  setOnlineStatus("상대 플레이어 찾는 중","상대가 참가할 때까지 기다리는 중이야.",false);
  }
  async function beginOnlineMatch(){
   if(onlineConnecting)return;
+  onlineBattleStarted=false;
   if(!authUser){$("onlineStatusDetail").textContent="온라인 플레이는 로그인해야 해.";openAuth();return}
   onlineConnecting=true;$("findOnlineMatch").disabled=true;$("joinOnlineRoom").disabled=true;
   setOnlineStatus("랜덤 매치중...","같은 모드의 실제 플레이어를 찾고 있어.",false);
@@ -1485,6 +1496,7 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   }finally{onlineConnecting=false;$("findOnlineMatch").disabled=false;$("joinOnlineRoom").disabled=false}
  }
  async function joinOnlineByCode(){
+  onlineBattleStarted=false;
   if(!authUser){openAuth();$("onlineStatusDetail").textContent="방 코드 참가 전에 로그인해 줘.";return}
   const code=$("onlineJoinCode").value.trim().toUpperCase();
   if(!/^[A-Z0-9]{6}$/.test(code)){setOnlineStatus("코드 확인 필요","방 코드는 영문·숫자 6자리야.",false);return}
@@ -1498,6 +1510,7 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   finally{$("joinOnlineRoom").disabled=false}
  }
  async function leaveOnlineRoom(){
+  onlineBattleStarted=false;
   if(onlinePollTimer){clearInterval(onlinePollTimer);onlinePollTimer=null}
   if(onlineChannel){await supabaseClient.removeChannel(onlineChannel);onlineChannel=null}
   if(onlineRoom&&authUser){
