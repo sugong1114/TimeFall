@@ -571,6 +571,11 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
 
 /* Real-player online room */
 .online-panel{max-width:650px;margin:20px auto;padding:18px}
+#onlineScreen .online-panel{min-height:58svh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#193452 0%,#0b1729 48%,#07101e 100%);border:1px solid #29415d}
+#onlineScreen .online-panel>*:not(.online-status-card){display:none!important}
+#onlineScreen .online-status-card{border:0;background:transparent;padding:0;justify-content:center;gap:0}
+#onlineScreen .online-dot,#onlineScreen .online-status-card small{display:none!important}
+#onlineScreen .online-status-card b{font-size:clamp(22px,5vw,34px);letter-spacing:.06em;text-align:center;color:#e7f3ff}
 .online-status-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #2d4965;border-radius:13px;background:#0b1729}
 .online-dot{width:11px;height:11px;border-radius:50%;background:#71839b;box-shadow:0 0 0 5px #71839b22;flex:none}
 .online-dot.live{background:#7de3b0;box-shadow:0 0 0 5px #7de3b022,0 0 15px #7de3b077}
