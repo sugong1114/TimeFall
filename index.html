@@ -1360,11 +1360,14 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
 
  function setOnlineMode(mode){
   onlineMode=mode==="arena"?"arena":"coop";
+  $("modeSolo").classList.remove("selected");
+  $("modeCoop").classList.toggle("selected",onlineMode==="coop");
+  $("modeArena").classList.toggle("selected",onlineMode==="arena");
+  $("enterBattle").innerHTML=(onlineMode==="coop"?"협동전 플레이":"아레나 플레이")+" <span>▶</span>";
   $("onlineTitle").textContent=onlineMode==="coop"?"협동전 매칭":"아레나 매칭";
   $("onlineDescription").textContent=onlineMode==="coop"?"실제 플레이어와 함께 코어를 지키는 협동 모드야.":"실제 플레이어와 겨루는 아레나 모드야.";
   $("findOnlineMatch").textContent=onlineMode==="coop"?"협동전 랜덤 매칭":"아레나 랜덤 매칭";
-  $("onlineFootnote").textContent="같은 모드의 대기자 중 무작위로 상대를 찾아. 상대가 없으면 매칭 대기 상태가 돼.";
-  showScreen("online");
+  $("onlineFootnote").textContent="플레이를 누르면 같은 모드의 실제 플레이어를 무작위로 찾아.";
  }
  function renderOnlinePlayers(){
   const box=$("onlinePlayerList");box.innerHTML="";
@@ -1425,7 +1428,7 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   if(onlineConnecting)return;
   if(!authUser){$("onlineStatusDetail").textContent="온라인 플레이는 로그인해야 해.";openAuth();return}
   onlineConnecting=true;$("findOnlineMatch").disabled=true;$("joinOnlineRoom").disabled=true;
-  setOnlineStatus("매칭 서버 연결 중","같은 모드의 실제 플레이어를 찾고 있어.",false);
+  setOnlineStatus("랜덤 매치중...","같은 모드의 실제 플레이어를 찾고 있어.",false);
   try{
    const {data,error}=await supabaseClient.rpc("timefall_find_match",{p_mode:onlineMode});
    if(error)throw error;
@@ -1459,7 +1462,8 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   setOnlineStatus("대기 중","로그인한 뒤 매칭을 시작해.",false);
  }
 
-$("enterBattle").addEventListener("click",()=>{if(selectedDeckIds().length!==4){showScreen("deck");return}showScreen("battle")});
+$("modeSolo").addEventListener("click",()=>{$("modeSolo").classList.add("selected");$("modeCoop").classList.remove("selected");$("modeArena").classList.remove("selected");$("enterBattle").innerHTML='솔로 전투 시작 <span>▶</span>'});
+$("enterBattle").addEventListener("click",()=>{if(selectedDeckIds().length!==4){showScreen("deck");return}if($("modeCoop").classList.contains("selected")||$("modeArena").classList.contains("selected")){showScreen("online");beginOnlineMatch();return}showScreen("battle")});
 document.querySelectorAll(".deck-choice").forEach(btn=>btn.addEventListener("click",()=>toggleDeckPulsar(btn.dataset.pulsar)));
 $("backLobby").addEventListener("click",()=>showScreen("lobby"));
  $("modeCoop").addEventListener("click",()=>setOnlineMode("coop"));
