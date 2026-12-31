@@ -962,11 +962,11 @@ const H_PATHS=[
  [{r:0,c:7},{r:1,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:1,c:0},{r:0,c:0}],
  [{r:4,c:7},{r:3,c:7},{r:2,c:7},...Array.from({length:7},(_,i)=>({r:2,c:6-i})),{r:3,c:0},{r:4,c:0}]
 ];
-// Solo-only N route: lower-left → upper-left → diagonal → lower-right → upper-right.
+// Solo-only lowercase n route: lower-left → upper-left → rounded shoulder → lower-right.
 const SOLO_PATH=[
  {r:2,c:0},{r:1,c:0},{r:0,c:0},
- ...Array.from({length:7},(_,i)=>({r:Math.round((i+1)*2/7),c:i+1})),
- {r:1,c:7},{r:0,c:7}
+ {r:0,c:1},{r:0,c:2},{r:0,c:3},
+ {r:1,c:4},{r:1,c:5},{r:2,c:6},{r:2,c:7}
 ];
 const SOLO_PATHS=[SOLO_PATH];
 const H_PATH_KEYS=new Set(H_PATHS.flat().map(p=>p.r+","+p.c));
@@ -1130,8 +1130,12 @@ function renderBoard(syncOpponent=true){
    }else{
     cell.classList.add("solo-n-path");
     if(r===2&&c===0)cell.classList.add("route-start");
-    if(r===0&&c===7)cell.classList.add("route-end");
-    cell.innerHTML='<span>'+(c===0||c===7?"↑":"↘")+'</span>';
+    if(r===2&&c===7)cell.classList.add("route-end");
+    const pathIndex=SOLO_PATH.findIndex(p=>p.r===r&&p.c===c);
+    const nextPoint=SOLO_PATH[pathIndex+1];
+    const dr=nextPoint?nextPoint.r-r:0,dc=nextPoint?nextPoint.c-c:0;
+    const arrow=dc===0?(dr<0?"↑":"↓"):dr===0?"→":dr>0?"↘":"↗";
+    cell.innerHTML='<span>'+arrow+'</span>';
    }
    grid.appendChild(cell);
   }else if(!onlineBattleStarted&&r<3){
