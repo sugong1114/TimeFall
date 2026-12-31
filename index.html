@@ -1420,7 +1420,6 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   const ready=!!data.guest_id;
   setOnlineStatus(ready?"상대 플레이어 연결됨":"상대 플레이어 찾는 중",
    ready?"두 계정이 같은 온라인 방에 접속했어.":"상대가 참가할 때까지 기다리는 중이야.",ready);
-  if(onlineChannel)await onlineChannel.send({type:"broadcast",event:"room",payload:{status:data.status}});
  }
  async function beginOnlineMatch(){
   if(onlineConnecting)return;
