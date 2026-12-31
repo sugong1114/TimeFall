@@ -645,7 +645,7 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
   <section class="panel online-panel">
     <div class="feature-screen-head">
       <small>TIMEFALL NETWORK</small><h2 id="onlineTitle">온라인 매칭</h2>
-      <p id="onlineDescription">실제 플레이어와 연결하는 중계실이야.</p>
+      <p id="onlineDescription">같은 모드의 실제 플레이어를 무작위로 연결해.</p>
     </div>
     <div class="online-status-card">
       <span class="online-dot" id="onlineDot"></span>
@@ -665,10 +665,10 @@ input,select,textarea{background:#fcf8ef!important;color:#4b3d30!important;borde
       <button class="btn subtle" id="joinOnlineRoom" type="button">참가</button>
     </div>
     <div class="online-actions">
-      <button class="btn primary" id="findOnlineMatch" type="button">빠른 매칭 시작</button>
+      <button class="btn primary" id="findOnlineMatch" type="button">랜덤 매칭 시작</button>
       <button class="btn subtle" id="cancelOnline" type="button">← 로비로</button>
     </div>
-    <p class="online-footnote" id="onlineFootnote">실제 플레이어 연결만 표시해. 상대가 없으면 대기하며 AI로 대체하지 않아.</p>
+    <p class="online-footnote" id="onlineFootnote">같은 모드의 대기자 중 무작위로 상대를 찾아. 상대가 없으면 매칭 대기 상태가 돼.</p>
   </section>
 </div>
 
@@ -1362,8 +1362,8 @@ function openNotice(){closeMenu();$("noticeModal").classList.add("open");$("noti
   onlineMode=mode==="arena"?"arena":"coop";
   $("onlineTitle").textContent=onlineMode==="coop"?"협동전 매칭":"아레나 매칭";
   $("onlineDescription").textContent=onlineMode==="coop"?"실제 플레이어와 함께 코어를 지키는 협동 모드야.":"실제 플레이어와 겨루는 아레나 모드야.";
-  $("findOnlineMatch").textContent=onlineMode==="coop"?"협동전 빠른 매칭":"아레나 빠른 매칭";
-  $("onlineFootnote").textContent="실제 플레이어 연결만 표시해. 상대가 없으면 대기하며 AI로 대체하지 않아.";
+  $("findOnlineMatch").textContent=onlineMode==="coop"?"협동전 랜덤 매칭":"아레나 랜덤 매칭";
+  $("onlineFootnote").textContent="같은 모드의 대기자 중 무작위로 상대를 찾아. 상대가 없으면 매칭 대기 상태가 돼.";
   showScreen("online");
  }
  function renderOnlinePlayers(){
