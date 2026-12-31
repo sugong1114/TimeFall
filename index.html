@@ -1373,7 +1373,6 @@ if(treeViewport){
   }
  },true);
 }
-function available(id){
 function available(id){const r=research[id];return !!r&&(!r.parent||research[r.parent].level>0)}
 function renderTree(){
  nodeButtons.forEach(btn=>{
